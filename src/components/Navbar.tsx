@@ -37,7 +37,7 @@ export const Navbar = () => {
             <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-lg shadow-primary-500/30">
               <span className="text-white font-bold text-sm">RE</span>
             </div>
-            <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">RealEstate</span>
+            <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">Krato</span>
           </div>
         </div>
 

@@ -43,7 +43,7 @@ export const Footer = () => {
               <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-lg shadow-primary-500/30">
                 <Building2 className="w-5 h-5 text-white" />
               </div>
-              <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">RealEstate</span>
+              <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">Krato</span>
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 max-w-xs">
               Premium B2B real estate marketplace connecting builders, brokers, and investors for seamless property transactions.
@@ -121,7 +121,7 @@ export const Footer = () => {
         <div className="pt-8 border-t border-gray-200 dark:border-gray-800">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              © {currentYear} RealEstate SaaS. All rights reserved.
+              © {currentYear} Krato. All rights reserved.
             </p>
             <div className="flex items-center gap-6">
               <a
