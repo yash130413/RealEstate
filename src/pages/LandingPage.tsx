@@ -305,11 +305,8 @@ export const LandingPage = () => {
             </div>
           </section>
 
-          <section className="mb-20 -mx-6 bg-[#f3ede3] px-6 py-16 md:-mx-10 md:px-10 md:py-20 lg:-mx-12 lg:px-12">
+          <section className="relative mb-20 w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-[#f3ede3] px-6 py-16 md:px-10 md:py-20 lg:px-12">
             <div className="mx-auto max-w-6xl">
-              <p className="mb-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#c05a32]">
-                (03) The Krato journey
-              </p>
               <h2 className="max-w-3xl text-[clamp(2.6rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
                 Every part of real estate, connected in one place.
               </h2>
@@ -351,7 +348,7 @@ export const LandingPage = () => {
                   const isOpen = openJourney === index;
 
                   return (
-                    <div key={stage.number} className="relative border-b border-[#d8cfbf]">
+                    <div key={stage.number} className="relative border-b border-[#d8cfbf] overflow-hidden">
                       <button
                         type="button"
                         onMouseEnter={() => setOpenJourney(index)}
@@ -360,12 +357,17 @@ export const LandingPage = () => {
                         className="group relative flex w-full items-center py-7 text-left"
                         aria-expanded={isOpen}
                       >
-                        <span className="w-14 shrink-0 text-xs font-semibold text-gray-500 md:w-20">{stage.number}</span>
-                        <span className="text-[clamp(1.8rem,3.5vw,3.6rem)] leading-[1] font-medium tracking-[-0.04em] text-gray-950">
+                        <span
+                          className="absolute inset-x-[-1.5rem] inset-y-0 bg-[#e7ddcb] transition-transform duration-500 ease-out origin-left"
+                          style={{ transform: isOpen ? 'scaleX(1)' : 'scaleX(0)' }}
+                          aria-hidden="true"
+                        />
+                        <span className="relative z-10 w-14 shrink-0 text-xs font-semibold text-gray-500 md:w-20">{stage.number}</span>
+                        <span className="relative z-10 text-[clamp(1.8rem,3.5vw,3.6rem)] leading-[1] font-medium tracking-[-0.04em] text-gray-950">
                           {stage.title}
                         </span>
                         {isOpen && (
-                          <span className="absolute left-[46%] top-1/2 hidden -translate-y-1/2 items-center gap-3 rounded-lg bg-[#fffdfa] p-2 pr-4 shadow-[0_8px_30px_rgba(46,38,28,0.12)] md:flex">
+                          <span className="absolute z-20 left-[46%] top-1/2 hidden -translate-y-1/2 items-center gap-3 rounded-lg bg-[#fffdfa] p-2 pr-4 shadow-[0_8px_30px_rgba(46,38,28,0.12)] md:flex">
                             <span className="h-20 w-32 overflow-hidden rounded-md">
                               <img src={stage.image} alt="" className="h-full w-full object-cover" />
                             </span>
@@ -373,7 +375,7 @@ export const LandingPage = () => {
                           </span>
                         )}
                         <span
-                          className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-400 text-xl font-light text-gray-700 transition-transform duration-300"
+                          className="relative z-10 ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-400 text-xl font-light text-gray-700 transition-transform duration-300"
                           style={{ transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)' }}
                         >
                           +
