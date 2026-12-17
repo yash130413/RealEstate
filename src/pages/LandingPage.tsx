@@ -72,28 +72,45 @@ export const LandingPage = () => {
               : 'border-b border-transparent bg-transparent text-white'
           }`}
         >
-          <div className="mx-auto flex h-20 items-center justify-between px-6 md:px-10 lg:px-12">
+          <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 md:px-8 lg:px-10">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="text-xl font-semibold transition-opacity hover:opacity-70"
+              className="group flex items-center gap-3"
               aria-label="Go to landing page"
             >
-              Krato
+              <span className="text-lg font-semibold tracking-tight">Krato</span>
             </button>
 
-            <p className={`hidden text-sm md:block ${headerOverLight ? 'text-gray-500' : 'text-white/90'}`}>
-              Property insights, across every role
-            </p>
-
-            <div className="flex items-center gap-5 text-sm md:gap-7">
-              <button type="button" onClick={() => navigate('/dashboard/broker')} className="hidden hover:opacity-70 sm:block">
+            <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-sm md:flex">
+              <button type="button" onClick={() => navigate('/dashboard/broker')} className="transition-opacity hover:opacity-60">
                 Dashboard
               </button>
-              <button type="button" onClick={() => navigate('/login')} className="hover:opacity-70">
+              <button type="button" onClick={() => document.getElementById('krato-roles')?.scrollIntoView({ behavior: 'smooth' })} className="transition-opacity hover:opacity-60">
+                Solutions
+              </button>
+              <button type="button" onClick={() => document.getElementById('krato-footer')?.scrollIntoView({ behavior: 'smooth' })} className="transition-opacity hover:opacity-60">
+                Company
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className="hidden px-3 py-2 text-sm transition-opacity hover:opacity-60 sm:block"
+              >
                 Sign in
               </button>
-              <button type="button" onClick={() => navigate('/signup')} className="hover:opacity-70">
+              <button
+                type="button"
+                onClick={() => navigate('/signup')}
+                className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 ${
+                  headerOverLight
+                    ? 'bg-gray-950 text-white hover:bg-[#b04f2f]'
+                    : 'bg-white text-gray-950 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:bg-[#f3ede3]'
+                }`}
+              >
                 Get started
               </button>
             </div>
@@ -132,7 +149,7 @@ export const LandingPage = () => {
 
       <main className="flex-1">
         <div className="max-w-7xl mx-auto px-6 py-20">
-          <section className="mb-20 py-8 lg:grid lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+          <section id="krato-roles" className="mb-20 py-8 lg:grid lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
             <div className="mb-10 lg:sticky lg:top-12 lg:h-fit">
               <p className="mb-5 text-sm font-medium text-gray-500">Krato for every role</p>
               <h2 className="max-w-md text-4xl leading-[1.05] font-medium text-gray-950 md:text-5xl lg:text-6xl">
@@ -400,7 +417,7 @@ export const LandingPage = () => {
         </div>
       </main>
 
-      <Footer />
+      <div id="krato-footer"><Footer /></div>
     </div>
   );
 };
