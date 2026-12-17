@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Search, Filter, Heart, MapPin, Bed, Bath, Maximize, Download, SlidersHorizontal, Grid3x3, List } from 'lucide-react';
+import { useState } from 'react';
+import { Search, Heart, MapPin, Bed, Bath, Maximize, Download, SlidersHorizontal, Grid3x3, List } from 'lucide-react';
 import { Button, Card } from '../../components/ui';
 import { StatCard } from '../../components/StatCard';
 import { mockProperties } from '../../utils/mockData';
@@ -37,21 +37,21 @@ export const BrokerDashboard = () => {
 
   const stats = [
     { 
-      label: 'Available Properties', 
+      title: 'Available Properties',
       value: filteredProperties.length.toString(), 
       icon: Grid3x3, 
       change: 8.5,
       trend: 'up' as const,
     },
     { 
-      label: 'Saved Properties', 
+      title: 'Saved Properties',
       value: savedProperties.length.toString(), 
       icon: Heart, 
       change: 12.3,
       trend: 'up' as const,
     },
     { 
-      label: 'Cities Covered', 
+      title: 'Cities Covered',
       value: cities.length - 1, 
       icon: MapPin, 
       change: 5.2,
@@ -99,8 +99,8 @@ export const BrokerDashboard = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {stats.map((stat, index) => (
-          <StatCard key={index} {...stat} />
+        {stats.map((stat) => (
+          <StatCard key={stat.title} {...stat} />
         ))}
       </div>
 
@@ -165,7 +165,7 @@ export const BrokerDashboard = () => {
 
       {/* Properties Grid */}
       <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' : 'space-y-4'}>
-        {filteredProperties.map((property, index) => (
+        {filteredProperties.map((property) => (
           <Card 
             key={property.id} 
             hover 

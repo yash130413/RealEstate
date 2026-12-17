@@ -20,7 +20,7 @@ interface AppState {
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
-  login: (email, password, role) => {
+  login: (email, _password, role) => {
     const user: User = {
       id: '1',
       name: email.split('@')[0],

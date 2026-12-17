@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, MoreVertical, Eye, Edit, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Eye, Edit, Trash2 } from 'lucide-react';
 
 interface Column {
   key: string;

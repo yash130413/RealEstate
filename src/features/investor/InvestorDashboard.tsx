@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TrendingUp, DollarSign, PieChart, BarChart3, ArrowUpRight, TrendingDown } from 'lucide-react';
+import { TrendingUp, DollarSign, BarChart3, ArrowUpRight } from 'lucide-react';
 import { Card } from '../../components/ui';
 import { mockProperties } from '../../utils/mockData';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RePieChart, Pie, Cell } from 'recharts';

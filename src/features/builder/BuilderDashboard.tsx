@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Plus, Building2, Users, TrendingUp, Download, Calendar, UserPlus, FileText, Bell, DollarSign } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, Building2, Users, TrendingUp, Download, UserPlus, FileText, DollarSign } from 'lucide-react';
 import { Button, Modal, Input, Select } from '../../components/ui';
 import { StatCard } from '../../components/StatCard';
 import { DataTable } from '../../components/DataTable';
@@ -140,7 +140,7 @@ export const BuilderDashboard = () => {
 
   const stats = [
     { 
-      label: 'Total Properties', 
+      title: 'Total Properties',
       value: properties.length.toString(), 
       icon: Building2, 
       change: 12.5,
@@ -148,7 +148,7 @@ export const BuilderDashboard = () => {
       sparklineData: [20, 25, 22, 30, 28, 35, 32]
     },
     { 
-      label: 'Active Leads', 
+      title: 'Active Leads',
       value: leads.length.toString(), 
       icon: Users, 
       change: 8.2,
@@ -156,7 +156,7 @@ export const BuilderDashboard = () => {
       sparklineData: [15, 18, 16, 22, 25, 28, 30]
     },
     { 
-      label: 'Total Revenue', 
+      title: 'Total Revenue',
       value: '₹12.5Cr', 
       icon: DollarSign, 
       change: 15.3,
@@ -164,7 +164,7 @@ export const BuilderDashboard = () => {
       sparklineData: [40, 45, 42, 50, 55, 60, 67]
     },
     { 
-      label: 'Conversion Rate', 
+      title: 'Conversion Rate',
       value: '24.8%', 
       icon: TrendingUp, 
       change: 3.1,
@@ -204,8 +204,8 @@ export const BuilderDashboard = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <StatCard key={index} {...stat} />
+        {stats.map((stat) => (
+          <StatCard key={stat.title} {...stat} />
         ))}
       </div>
 

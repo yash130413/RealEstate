@@ -18,7 +18,7 @@ export const ActivityFeed = ({ activities }: ActivityFeedProps) => {
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
       <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Recent Activity</h3>
       <div className="space-y-4">
-        {activities.map((activity, index) => {
+        {activities.map((activity) => {
           const Icon = activity.icon;
           return (
             <div key={activity.id} className="flex gap-3 group">
