@@ -1,0 +1,368 @@
+import { useState, useEffect } from 'react';
+import { Plus, Building2, Users, TrendingUp, Download, Calendar, UserPlus, FileText, Bell, DollarSign } from 'lucide-react';
+import { Button, Modal, Input, Select } from '../../components/ui';
+import { StatCard } from '../../components/StatCard';
+import { DataTable } from '../../components/DataTable';
+import { ActivityFeed } from '../../components/ActivityFeed';
+import { QuickActions } from '../../components/QuickActions';
+import { ChartCard } from '../../components/ChartCard';
+import { mockProperties, mockLeads } from '../../utils/mockData';
+import { Property } from '../../types';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+export const BuilderDashboard = () => {
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [properties] = useState(mockProperties);
+  const [leads] = useState(mockLeads);
+  const [dateRange, setDateRange] = useState('7d');
+
+  // Analytics data
+  const leadsData = [
+    { date: 'Mon', leads: 12 },
+    { date: 'Tue', leads: 19 },
+    { date: 'Wed', leads: 15 },
+    { date: 'Thu', leads: 25 },
+    { date: 'Fri', leads: 22 },
+    { date: 'Sat', leads: 30 },
+    { date: 'Sun', leads: 28 },
+  ];
+
+  const revenueData = [
+    { month: 'Jan', revenue: 45 },
+    { month: 'Feb', revenue: 52 },
+    { month: 'Mar', revenue: 48 },
+    { month: 'Apr', revenue: 61 },
+    { month: 'May', revenue: 55 },
+    { month: 'Jun', revenue: 67 },
+  ];
+
+  const activities = [
+    {
+      id: '1',
+      title: 'New lead received',
+      description: 'Rajesh Kumar inquired about Luxury Skyline Apartments',
+      timestamp: '2 minutes ago',
+      icon: UserPlus,
+      iconColor: 'bg-blue-500',
+    },
+    {
+      id: '2',
+      title: 'Property listing updated',
+      description: 'Green Valley Villas - Price updated',
+      timestamp: '1 hour ago',
+      icon: Building2,
+      iconColor: 'bg-green-500',
+    },
+    {
+      id: '3',
+      title: 'Document uploaded',
+      description: 'Floor plans added to Tech Park Commercial',
+      timestamp: '3 hours ago',
+      icon: FileText,
+      iconColor: 'bg-purple-500',
+    },
+    {
+      id: '4',
+      title: 'Lead converted',
+      description: 'Amit Patel signed agreement',
+      timestamp: '5 hours ago',
+      icon: TrendingUp,
+      iconColor: 'bg-green-500',
+    },
+  ];
+
+  const quickActions = [
+    { label: 'Add New Property', icon: Plus, onClick: () => setIsAddModalOpen(true), color: 'bg-primary-600' },
+    { label: 'View All Leads', icon: Users, onClick: () => {}, color: 'bg-blue-600' },
+    { label: 'Generate Report', icon: FileText, onClick: () => {}, color: 'bg-purple-600' },
+  ];
+
+  const tableColumns = [
+    {
+      key: 'title',
+      label: 'Property',
+      sortable: true,
+      render: (value: string, row: Property) => (
+        <div className="flex items-center gap-3">
+          <img src={row.images[0]} alt={value} className="w-10 h-10 rounded-lg object-cover" />
+          <div>
+            <p className="font-medium text-gray-900 dark:text-gray-100">{value}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{row.area} sq.ft</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'location',
+      label: 'Location',
+      sortable: true,
+      render: (value: any) => (
+        <span className="text-sm text-gray-600 dark:text-gray-400">{value.city}</span>
+      ),
+    },
+    {
+      key: 'type',
+      label: 'Type',
+      sortable: true,
+      render: (value: string) => (
+        <span className="text-sm text-gray-900 dark:text-gray-100 capitalize">{value}</span>
+      ),
+    },
+    {
+      key: 'price',
+      label: 'Price',
+      sortable: true,
+      render: (value: number) => (
+        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          ₹{(value / 10000000).toFixed(2)}Cr
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      sortable: true,
+      render: (value: string) => (
+        <span
+          className={`px-3 py-1 inline-flex text-xs font-semibold rounded-full ${
+            value === 'available'
+              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+              : value === 'sold'
+              ? 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+          }`}
+        >
+          {value}
+        </span>
+      ),
+    },
+  ];
+
+  const stats = [
+    { 
+      label: 'Total Properties', 
+      value: properties.length.toString(), 
+      icon: Building2, 
+      change: 12.5,
+      trend: 'up' as const,
+      sparklineData: [20, 25, 22, 30, 28, 35, 32]
+    },
+    { 
+      label: 'Active Leads', 
+      value: leads.length.toString(), 
+      icon: Users, 
+      change: 8.2,
+      trend: 'up' as const,
+      sparklineData: [15, 18, 16, 22, 25, 28, 30]
+    },
+    { 
+      label: 'Total Revenue', 
+      value: '₹12.5Cr', 
+      icon: DollarSign, 
+      change: 15.3,
+      trend: 'up' as const,
+      sparklineData: [40, 45, 42, 50, 55, 60, 67]
+    },
+    { 
+      label: 'Conversion Rate', 
+      value: '24.8%', 
+      icon: TrendingUp, 
+      change: 3.1,
+      trend: 'up' as const,
+      sparklineData: [18, 20, 19, 22, 23, 24, 25]
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Header Section */}
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Overview of your real estate operations</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            className="px-4 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-100"
+          >
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="90d">Last 90 days</option>
+          </select>
+          <Button variant="secondary" size="sm">
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </Button>
+          <Button onClick={() => setIsAddModalOpen(true)} size="sm">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Property
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {stats.map((stat, index) => (
+          <StatCard key={index} {...stat} />
+        ))}
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column - 2/3 width */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Properties Table */}
+          <div>
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Properties</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Manage your property listings</p>
+            </div>
+            <DataTable columns={tableColumns} data={properties} />
+          </div>
+
+          {/* Analytics Charts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <ChartCard title="Leads Overview" subtitle="Last 7 days">
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={leadsData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.5} />
+                  <XAxis dataKey="date" stroke="#9ca3af" style={{ fontSize: '12px' }} />
+                  <YAxis stroke="#9ca3af" style={{ fontSize: '12px' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#1f2937',
+                      border: 'none',
+                      borderRadius: '8px',
+                      color: '#fff',
+                    }}
+                  />
+                  <Line type="monotone" dataKey="leads" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6', r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            <ChartCard title="Revenue Trend" subtitle="Last 6 months">
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={revenueData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" opacity={0.5} />
+                  <XAxis dataKey="month" stroke="#9ca3af" style={{ fontSize: '12px' }} />
+                  <YAxis stroke="#9ca3af" style={{ fontSize: '12px' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#1f2937',
+                      border: 'none',
+                      borderRadius: '8px',
+                      color: '#fff',
+                    }}
+                  />
+                  <Bar dataKey="revenue" fill="#10b981" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+          </div>
+        </div>
+
+        {/* Right Column - 1/3 width */}
+        <div className="space-y-6">
+          <QuickActions actions={quickActions} />
+          <ActivityFeed activities={activities} />
+        </div>
+      </div>
+
+      <AddPropertyModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+    </div>
+  );
+};
+
+const AddPropertyModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+  const [formData, setFormData] = useState({
+    title: '',
+    type: 'apartment',
+    price: '',
+    area: '',
+    city: '',
+    bedrooms: '',
+    bathrooms: '',
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onClose();
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Add New Property" size="lg">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input
+          label="Property Title"
+          placeholder="e.g., Luxury Skyline Apartments"
+          value={formData.title}
+          onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+          required
+        />
+        <div className="grid grid-cols-2 gap-4">
+          <Select
+            label="Property Type"
+            value={formData.type}
+            onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+            options={[
+              { value: 'apartment', label: 'Apartment' },
+              { value: 'villa', label: 'Villa' },
+              { value: 'commercial', label: 'Commercial' },
+              { value: 'plot', label: 'Plot' },
+            ]}
+          />
+          <Input
+            label="City"
+            placeholder="e.g., Mumbai"
+            value={formData.city}
+            onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+            required
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <Input
+            label="Price (₹)"
+            type="number"
+            placeholder="12500000"
+            value={formData.price}
+            onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+            required
+          />
+          <Input
+            label="Area (sq.ft)"
+            type="number"
+            placeholder="1850"
+            value={formData.area}
+            onChange={(e) => setFormData({ ...formData, area: e.target.value })}
+            required
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <Input
+            label="Bedrooms"
+            type="number"
+            placeholder="3"
+            value={formData.bedrooms}
+            onChange={(e) => setFormData({ ...formData, bedrooms: e.target.value })}
+          />
+          <Input
+            label="Bathrooms"
+            type="number"
+            placeholder="2"
+            value={formData.bathrooms}
+            onChange={(e) => setFormData({ ...formData, bathrooms: e.target.value })}
+          />
+        </div>
+        <div className="flex justify-end gap-3 pt-4">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit">Add Property</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+};

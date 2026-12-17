@@ -1,0 +1,307 @@
+import { useState, useEffect } from 'react';
+import { TrendingUp, DollarSign, PieChart, BarChart3, ArrowUpRight, TrendingDown } from 'lucide-react';
+import { Card } from '../../components/ui';
+import { mockProperties } from '../../utils/mockData';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RePieChart, Pie, Cell } from 'recharts';
+
+export const InvestorDashboard = () => {
+  const [properties] = useState(mockProperties.filter((p) => p.roi));
+  const [animateStats, setAnimateStats] = useState(false);
+  const [selectedPeriod, setSelectedPeriod] = useState('6M');
+
+  useEffect(() => {
+    setAnimateStats(true);
+  }, []);
+
+  const totalInvestment = properties.reduce((sum, p) => sum + p.price, 0);
+  const avgROI = properties.reduce((sum, p) => sum + (p.roi || 0), 0) / properties.length;
+  const totalReturns = properties.reduce((sum, p) => sum + (p.expectedReturns || 0), 0);
+
+  const roiData = [
+    { month: 'Jan', roi: 7.2 },
+    { month: 'Feb', roi: 7.5 },
+    { month: 'Mar', roi: 7.8 },
+    { month: 'Apr', roi: 8.1 },
+    { month: 'May', roi: 8.3 },
+    { month: 'Jun', roi: 8.5 },
+  ];
+
+  const cityData = [
+    { city: 'Mumbai', value: 35 },
+    { city: 'Bangalore', value: 25 },
+    { city: 'Delhi', value: 20 },
+    { city: 'Pune', value: 12 },
+    { city: 'Hyderabad', value: 8 },
+  ];
+
+  const typeDistribution = [
+    { name: 'Apartment', value: 45, color: '#0ea5e9' },
+    { name: 'Villa', value: 25, color: '#8b5cf6' },
+    { name: 'Commercial', value: 20, color: '#10b981' },
+    { name: 'Plot', value: 10, color: '#f59e0b' },
+  ];
+
+  const stats = [
+    {
+      label: 'Portfolio Value',
+      value: `₹${(totalInvestment / 10000000).toFixed(1)}Cr`,
+      icon: DollarSign,
+      change: '+12.5%',
+      color: 'bg-green-500',
+    },
+    {
+      label: 'Average ROI',
+      value: `${avgROI.toFixed(1)}%`,
+      icon: TrendingUp,
+      change: '+0.8%',
+      color: 'bg-blue-500',
+    },
+    {
+      label: 'Expected Returns',
+      value: `₹${(totalReturns / 10000000).toFixed(2)}Cr`,
+      icon: BarChart3,
+      change: '+18.2%',
+      color: 'bg-purple-500',
+    },
+  ];
+
+  return (
+    <div className="space-y-6 animate-fadeIn">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Investment Analytics</h2>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">Track your portfolio performance and insights</p>
+        </div>
+        <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+          {['1M', '3M', '6M', '1Y', 'ALL'].map((period) => (
+            <button
+              key={period}
+              onClick={() => setSelectedPeriod(period)}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
+                selectedPeriod === period
+                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
+            >
+              {period}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {stats.map((stat, index) => (
+          <Card 
+            key={stat.label} 
+            className="p-6 group hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer relative overflow-hidden"
+            style={{
+              animation: animateStats ? `slideUp 0.5s ease-out ${index * 0.1}s both` : 'none'
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative flex items-start justify-between">
+              <div className="flex-1">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{stat.label}</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-3 group-hover:scale-105 transition-transform duration-300">{stat.value}</p>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 rounded-md">
+                    <ArrowUpRight className="w-3 h-3 text-green-600 dark:text-green-400" />
+                    <p className="text-xs text-green-600 dark:text-green-400 font-semibold">{stat.change}</p>
+                  </div>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">vs last month</span>
+                </div>
+              </div>
+              <div className={`${stat.color} w-14 h-14 rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
+                <stat.icon className="w-7 h-7 text-white" />
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="p-6 hover:shadow-lg transition-all duration-300">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">ROI Trend</h3>
+            <div className="flex items-center gap-2 text-sm">
+              <div className="w-3 h-3 bg-primary-500 rounded-full animate-pulse" />
+              <span className="text-gray-600 dark:text-gray-400">Live</span>
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={roiData}>
+              <defs>
+                <linearGradient id="colorRoi" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.1} />
+              <XAxis dataKey="month" stroke="#6b7280" style={{ fontSize: '12px' }} />
+              <YAxis stroke="#6b7280" style={{ fontSize: '12px' }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#1f2937',
+                  border: 'none',
+                  borderRadius: '12px',
+                  color: '#fff',
+                  boxShadow: '0 10px 40px rgba(0,0,0,0.3)'
+                }}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="roi" 
+                stroke="#0ea5e9" 
+                strokeWidth={3} 
+                dot={{ fill: '#0ea5e9', r: 5, strokeWidth: 2, stroke: '#fff' }}
+                activeDot={{ r: 7, strokeWidth: 3 }}
+                fill="url(#colorRoi)"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </Card>
+
+        <Card className="p-6 hover:shadow-lg transition-all duration-300">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-6">Property Type Distribution</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <RePieChart>
+              <Pie
+                data={typeDistribution}
+                cx="50%"
+                cy="50%"
+                innerRadius={70}
+                outerRadius={110}
+                paddingAngle={5}
+                dataKey="value"
+                animationBegin={0}
+                animationDuration={800}
+              >
+                {typeDistribution.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} className="hover:opacity-80 transition-opacity cursor-pointer" />
+                ))}
+              </Pie>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#1f2937',
+                  border: 'none',
+                  borderRadius: '12px',
+                  color: '#fff',
+                  boxShadow: '0 10px 40px rgba(0,0,0,0.3)'
+                }}
+              />
+            </RePieChart>
+          </ResponsiveContainer>
+          <div className="grid grid-cols-2 gap-3 mt-6">
+            {typeDistribution.map((item, index) => (
+              <div 
+                key={item.name} 
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 cursor-pointer group"
+                style={{
+                  animation: `fadeIn 0.4s ease-out ${index * 0.1}s both`
+                }}
+              >
+                <div 
+                  className="w-3 h-3 rounded-full group-hover:scale-125 transition-transform duration-200" 
+                  style={{ backgroundColor: item.color }} 
+                />
+                <span className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors">
+                  {item.name} <span className="font-semibold">({item.value}%)</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <Card className="p-6 hover:shadow-lg transition-all duration-300">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-6">Market Distribution by City</h3>
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={cityData}>
+            <defs>
+              <linearGradient id="colorBar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.9}/>
+                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.6}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.1} />
+            <XAxis dataKey="city" stroke="#6b7280" style={{ fontSize: '12px' }} />
+            <YAxis stroke="#6b7280" style={{ fontSize: '12px' }} />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: '#1f2937',
+                border: 'none',
+                borderRadius: '12px',
+                color: '#fff',
+                boxShadow: '0 10px 40px rgba(0,0,0,0.3)'
+              }}
+            />
+            <Bar 
+              dataKey="value" 
+              fill="url(#colorBar)" 
+              radius={[8, 8, 0, 0]}
+              animationBegin={0}
+              animationDuration={800}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </Card>
+
+      <Card className="overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Top Investment Opportunities</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-50 dark:bg-gray-900">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Property
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Location
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Investment
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  ROI
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  Expected Returns
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              {properties.map((property, index) => (
+                <tr 
+                  key={property.id} 
+                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 cursor-pointer group"
+                  style={{
+                    animation: `fadeIn 0.3s ease-out ${index * 0.05}s both`
+                  }}
+                >
+                  <td className="px-6 py-4">
+                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">{property.title}</div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400 capitalize">{property.type}</div>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">{property.location.city}</td>
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
+                    ₹{(property.price / 10000000).toFixed(2)}Cr
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className="px-3 py-1.5 inline-flex text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 group-hover:bg-green-200 dark:group-hover:bg-green-900/50 transition-colors">
+                      {property.roi}%
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
+                    ₹{((property.expectedReturns || 0) / 100000).toFixed(2)}L
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+};

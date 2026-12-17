@@ -1,0 +1,49 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
+import { SignupPage } from './pages/SignupPage';
+import { DashboardLayout } from './layouts/DashboardLayout';
+import { ProtectedRoute } from './app/ProtectedRoute';
+import { BuilderDashboard } from './features/builder/BuilderDashboard';
+import { BrokerDashboard } from './features/broker/BrokerDashboard';
+import { InvestorDashboard } from './features/investor/InvestorDashboard';
+import { useAppStore } from './store';
+
+function App() {
+  const { theme } = useAppStore();
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="/dashboard/broker" replace />} />
+          <Route path="builder" element={<BuilderDashboard />} />
+          <Route path="broker" element={<BrokerDashboard />} />
+          <Route path="investor" element={<InvestorDashboard />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
