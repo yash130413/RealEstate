@@ -16,7 +16,7 @@ export const LandingPage = () => {
     ['We', 'connect', 'every', 'side', 'of', 'real', 'estate,'],
     ['from', 'the', 'first', 'listing', 'to', 'the', 'final', 'investment.'],
     ['Builders', 'find', 'demand.', 'Brokers', 'move', 'faster.'],
-    ['Investors', 'see', 'the', 'opportunity', 'before', 'everyone', 'else.'],
+    ['Investors', 'spot', 'the', 'market', 'before', 'it', 'moves.'],
   ];
 
   useEffect(() => {
@@ -236,15 +236,13 @@ export const LandingPage = () => {
 
           <section ref={revealRef} className="relative h-[180vh] mb-20">
             <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-white">
-              <div className="mx-auto w-full px-2 md:px-6">
-                <p className="mb-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#b04f2f]">(02) One connected market</p>
-
+              <div className="mx-auto w-full px-4 md:px-8">
                 <h2
-                  className="mx-auto max-w-[1280px] px-6 text-center text-[clamp(2.1rem,3.9vw,4.6rem)] leading-[1.1] font-medium tracking-[-0.04em] text-gray-950"
+                  className="mx-auto max-w-[1400px] text-center text-[clamp(2rem,3.6vw,4.25rem)] leading-[1.12] font-medium tracking-[-0.04em] text-gray-950"
                   style={{ fontFamily: '"Avenir Next", "Helvetica Neue", Arial, sans-serif' }}
                 >
                   {revealLines.map((line, lineIndex) => (
-                    <span key={lineIndex} className="block min-h-[1.08em] whitespace-nowrap md:whitespace-normal lg:whitespace-nowrap">
+                    <span key={lineIndex} className="block min-h-[1.08em] whitespace-normal">
                       {line.map((word, wordIndex) => {
                         const globalIndex = revealLines.slice(0, lineIndex).reduce((total, currentLine) => total + currentLine.length, 0) + wordIndex;
                         const threshold = globalIndex / 27;
