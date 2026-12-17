@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Shield } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Button } from '../components/ui';
 import { Footer } from '../components/Footer';
 import heroImage from '../assets/pexels-kelly-2833657.jpg';
@@ -235,7 +235,7 @@ export const LandingPage = () => {
             </div>
           </section>
 
-          <section ref={revealRef} className="relative h-[120vh]">
+          <section ref={revealRef} className="relative h-[100vh]">
             <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-white">
               <div className="mx-auto w-full px-4 md:px-8">
                 <h2
@@ -305,7 +305,7 @@ export const LandingPage = () => {
             </div>
           </section>
 
-          <section className="relative mb-20 w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-[#f3ede3] px-6 py-16 md:px-10 md:py-20 lg:px-12">
+          <section className="relative w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-[#f3ede3] px-6 py-16 md:px-10 md:py-20 lg:px-12">
             <div className="mx-auto max-w-6xl">
               <h2 className="max-w-3xl text-[clamp(2.6rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
                 Every part of real estate, connected in one place.
@@ -398,17 +398,6 @@ export const LandingPage = () => {
               </div>
             </div>
           </section>
-
-          <div className="bg-primary-600 rounded-3xl p-12 text-center text-white">
-            <Shield className="w-16 h-16 mx-auto mb-6 opacity-90" />
-            <h2 className="text-3xl font-bold mb-4">Enterprise-Grade Security</h2>
-            <p className="text-primary-100 text-lg mb-8 max-w-2xl mx-auto">
-              Bank-level encryption, role-based access control, and compliance with industry standards.
-            </p>
-            <Button size="lg" variant="secondary">
-              Learn More
-            </Button>
-          </div>
         </div>
       </main>
 
