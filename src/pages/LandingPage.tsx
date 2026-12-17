@@ -234,7 +234,7 @@ export const LandingPage = () => {
             </div>
           </section>
 
-          <section ref={revealRef} className="relative h-[180vh] mb-20">
+          <section ref={revealRef} className="relative h-[120vh]">
             <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-white">
               <div className="mx-auto w-full px-4 md:px-8">
                 <h2
