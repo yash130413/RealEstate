@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { ProtectedRoute } from './app/ProtectedRoute';
 import { BuilderDashboard } from './features/builder/BuilderDashboard';
@@ -40,6 +41,7 @@ function App() {
           <Route path="builder" element={<BuilderDashboard />} />
           <Route path="broker" element={<BrokerDashboard />} />
           <Route path="investor" element={<InvestorDashboard />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
