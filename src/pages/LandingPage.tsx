@@ -12,6 +12,7 @@ export const LandingPage = () => {
   const [headerOverLight, setHeaderOverLight] = useState(false);
   const revealRef = useRef<HTMLElement>(null);
   const [revealProgress, setRevealProgress] = useState(0);
+  const [openJourney, setOpenJourney] = useState(0);
   const revealLines = [
     ['We', 'connect', 'every', 'side', 'of', 'real', 'estate,'],
     ['from', 'the', 'first', 'listing', 'to', 'the', 'final', 'investment.'],
@@ -304,83 +305,92 @@ export const LandingPage = () => {
             </div>
           </section>
 
-          <section className="mb-20 py-12 md:py-16">
-            <div className="grid items-start gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
-              <div className="lg:sticky lg:top-28">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#b04f2f]">The Krato journey</p>
-                <h2 className="max-w-lg text-[clamp(2.8rem,5vw,5.4rem)] leading-[0.98] font-medium tracking-[-0.05em] text-gray-950">
-                  One path, from search to certainty.
-                </h2>
-                <p className="mt-6 max-w-md text-base leading-relaxed text-gray-600">
-                  Follow every opportunity through verified discovery, active listing, trusted connections and smarter investment decisions.
-                </p>
-              </div>
+          <section className="mb-20 -mx-6 bg-[#f3ede3] px-6 py-16 md:-mx-10 md:px-10 md:py-20 lg:-mx-12 lg:px-12">
+            <div className="mx-auto max-w-6xl">
+              <p className="mb-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#c05a32]">
+                (03) The Krato journey
+              </p>
+              <h2 className="max-w-3xl text-[clamp(2.6rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
+                Every part of real estate, connected in one place.
+              </h2>
+              <p className="mt-7 max-w-xl text-base leading-relaxed text-gray-600">
+                Choose where you want to begin. Krato keeps discovery, listing, negotiation and investment connected from start to close.
+              </p>
 
-              <div className="min-w-0 border-t border-gray-300 pt-7">
-                <div className="mb-5 flex items-end justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">Krato properties</p>
-                  <p className="text-xs text-gray-400">01 - 04</p>
-                </div>
+              <div className="mt-12 border-t border-[#d8cfbf]">
+                {([
+                  {
+                    number: '01',
+                    title: 'Market discovery',
+                    copy: 'Compare verified projects, locations and demand before you shortlist.',
+                    time: 'Find in minutes',
+                    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=85',
+                  },
+                  {
+                    number: '02',
+                    title: 'Property experience',
+                    copy: 'Explore inventory through clear details, imagery and project specifications.',
+                    time: 'Browse deeply',
+                    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=85',
+                  },
+                  {
+                    number: '03',
+                    title: 'Deal connections',
+                    copy: 'Bring builders, brokers and qualified buyers into a focused conversation.',
+                    time: 'Connect quickly',
+                    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85',
+                  },
+                  {
+                    number: '04',
+                    title: 'Investment clarity',
+                    copy: 'Review ROI, market movement and project performance before you commit.',
+                    time: 'Decide confidently',
+                    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=85',
+                  },
+                ]).map((stage, index) => {
+                  const isOpen = openJourney === index;
 
-                <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {([
-                    {
-                      number: '01',
-                      title: 'Skyline Residences',
-                      location: 'Mumbai',
-                      detail: 'Premium homes · 42 units',
-                      image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=85',
-                      tone: 'bg-[#dcecdf]',
-                    },
-                    {
-                      number: '02',
-                      title: 'Arbor Villas',
-                      location: 'Bangalore',
-                      detail: 'Private villas · 18 units',
-                      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85',
-                      tone: 'bg-[#efe2d5]',
-                    },
-                    {
-                      number: '03',
-                      title: 'Tech Park One',
-                      location: 'Pune',
-                      detail: 'Commercial space · Grade A',
-                      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85',
-                      tone: 'bg-[#e1e7f6]',
-                    },
-                    {
-                      number: '04',
-                      title: 'The Riverside',
-                      location: 'Hyderabad',
-                      detail: 'Waterfront homes · 64 units',
-                      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=85',
-                      tone: 'bg-[#eadfd2]',
-                    },
-                  ]).map((property) => (
-                    <article
-                      key={property.number}
-                      className={`min-w-[78%] snap-start overflow-hidden rounded-lg ${property.tone} sm:min-w-[64%] lg:min-w-[72%]`}
-                    >
-                      <div className="aspect-[4/3] overflow-hidden">
-                        <img
-                          src={property.image}
-                          alt={property.title}
-                          className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="flex items-end justify-between gap-4 p-5 md:p-6">
-                        <div>
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">{property.location}</p>
-                          <h3 className="text-2xl font-medium tracking-tight text-gray-950 md:text-3xl">{property.title}</h3>
-                        </div>
-                        <div className="text-right">
-                          <p className="mb-2 text-xs text-gray-500">{property.number}</p>
-                          <p className="text-xs text-gray-700">{property.detail}</p>
+                  return (
+                    <div key={stage.number} className="relative border-b border-[#d8cfbf]">
+                      <button
+                        type="button"
+                        onClick={() => setOpenJourney(index)}
+                        className="group relative flex w-full items-center py-7 text-left"
+                        aria-expanded={isOpen}
+                      >
+                        <span className="w-14 shrink-0 text-xs font-semibold text-gray-500 md:w-20">{stage.number}</span>
+                        <span className="text-[clamp(1.8rem,3.5vw,3.6rem)] leading-[1] font-medium tracking-[-0.04em] text-gray-950">
+                          {stage.title}
+                        </span>
+                        {isOpen && (
+                          <span className="absolute left-[46%] top-1/2 hidden -translate-y-1/2 items-center gap-3 rounded-lg bg-[#fffdfa] p-2 pr-4 shadow-[0_8px_30px_rgba(46,38,28,0.12)] md:flex">
+                            <span className="h-20 w-32 overflow-hidden rounded-md">
+                              <img src={stage.image} alt="" className="h-full w-full object-cover" />
+                            </span>
+                            <span className="text-xs font-medium text-gray-700">{stage.time}</span>
+                          </span>
+                        )}
+                        <span
+                          className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-400 text-xl font-light text-gray-700 transition-transform duration-300"
+                          style={{ transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)' }}
+                        >
+                          +
+                        </span>
+                      </button>
+
+                      <div
+                        className="grid overflow-hidden transition-[grid-template-rows] duration-500 ease-out"
+                        style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+                      >
+                        <div className="min-h-0">
+                          <p className="max-w-xl pb-7 pl-14 text-base leading-relaxed text-gray-600 md:pl-20">
+                            {stage.copy}
+                          </p>
                         </div>
                       </div>
-                    </article>
-                  ))}
-                </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
