@@ -354,6 +354,8 @@ export const LandingPage = () => {
                     <div key={stage.number} className="relative border-b border-[#d8cfbf]">
                       <button
                         type="button"
+                        onMouseEnter={() => setOpenJourney(index)}
+                        onFocus={() => setOpenJourney(index)}
                         onClick={() => setOpenJourney(index)}
                         className="group relative flex w-full items-center py-7 text-left"
                         aria-expanded={isOpen}
