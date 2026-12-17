@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { Button } from '../components/ui';
 import { Footer } from '../components/Footer';
 import heroImage from '../assets/pexels-kelly-2833657.jpg';
 
