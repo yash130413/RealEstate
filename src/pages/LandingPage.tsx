@@ -288,19 +288,21 @@ export const LandingPage = () => {
             </div>
           </section>
 
-          <section ref={revealRef} className="relative h-[100vh]">
-            <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-white">
+          <section ref={revealRef} className="relative h-[58vh] min-h-[460px]">
+            <div className="sticky top-0 flex h-[58vh] min-h-[460px] items-center overflow-hidden bg-white">
               <div className="mx-auto w-full px-4 md:px-8">
                 <h2
-                  className="mx-auto max-w-[1400px] text-center text-[clamp(2rem,3.6vw,4.25rem)] leading-[1.12] font-medium tracking-[-0.04em] text-gray-950"
+                  className="mx-auto max-w-[1400px] text-center text-[clamp(1.55rem,3.4vw,4.25rem)] leading-[1.12] font-medium tracking-[-0.04em] text-gray-950"
                   style={{ fontFamily: '"Avenir Next", "Helvetica Neue", Arial, sans-serif' }}
                 >
                   {revealLines.map((line, lineIndex) => (
-                    <span key={lineIndex} className="block min-h-[1.08em] whitespace-normal">
+                    <span key={lineIndex} className="block min-h-[1.08em] whitespace-nowrap">
                       {line.map((word, wordIndex) => {
                         const globalIndex = revealLines.slice(0, lineIndex).reduce((total, currentLine) => total + currentLine.length, 0) + wordIndex;
                         const threshold = globalIndex / 27;
-                        const wordOpacity = Math.max(0.12, Math.min(1, (revealProgress - threshold + 0.12) * 7));
+                        const isSweepPhrase = true;
+                        const sweepProgress = Math.max(0, Math.min(1, (revealProgress - threshold + 0.25) * 8));
+                        const wordRise = Math.max(0, (threshold - revealProgress + 0.08) * 22);
 
                         return (
                           <span key={`${word}-${globalIndex}`}>
@@ -334,13 +336,55 @@ export const LandingPage = () => {
                                 />
                               </span>
                             )}
-                            <span
-                              key={`word-${globalIndex}`}
-                              className="mr-[0.22em] inline"
-                              style={{ opacity: wordOpacity, transition: 'opacity 120ms linear' }}
-                            >
-                              {word}
-                            </span>
+                            {isSweepPhrase ? (
+                              <span
+                                className="mr-[0.22em] inline italic"
+                                style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 400 }}
+                              >
+                                {wordIndex === 5 && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="mx-[0.16em] inline-flex w-[0.42em] items-center justify-between align-middle"
+                                    style={{
+                                      opacity: sweepProgress,
+                                      transform: `scaleX(${sweepProgress})`,
+                                      transformOrigin: 'left center',
+                                    }}
+                                  >
+                                    <i className="h-[0.11em] w-[0.11em] rounded-full bg-current" />
+                                    <i className="h-[0.11em] w-[0.11em] rounded-full bg-current" />
+                                  </span>
+                                )}
+                                {word.split('').map((letter, letterIndex) => {
+                                  const letterProgress = Math.max(0, Math.min(1, sweepProgress - letterIndex / Math.max(word.length * 1.8, 1)));
+                                  return (
+                                    <span
+                                      key={`${letter}-${letterIndex}`}
+                                      className="inline-block"
+                                      style={{
+                                        opacity: letterProgress,
+                                        transform: `translateY(${(1 - letterProgress) * 20}px) skewX(${(1 - letterProgress) * -12}deg)`,
+                                        transition: 'opacity 100ms linear, transform 180ms cubic-bezier(.22,1,.36,1)',
+                                      }}
+                                    >
+                                      {letter}
+                                    </span>
+                                  );
+                                })}
+                              </span>
+                            ) : (
+                              <span
+                                key={`word-${globalIndex}`}
+                                className="mr-[0.22em] inline"
+                                style={{
+                                  opacity: 1,
+                                  transform: `translateY(${wordRise}px)`,
+                                  transition: 'transform 180ms cubic-bezier(.22,1,.36,1)',
+                                }}
+                              >
+                                {word}
+                              </span>
+                            )}
                           </span>
                         );
                       })}
