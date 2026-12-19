@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Footer } from '../components/Footer';
+import { FounderNotes } from '../components/FounderNotes';
 import { DistortionSlider, type Slide } from '../components/ui/webgl-distortion-slider';
 import heroImage from '../assets/pexels-kelly-2833657.jpg';
 
@@ -471,6 +472,8 @@ export const LandingPage = () => {
               className="h-[78vh] w-full"
             />
           </section>
+
+          <FounderNotes />
         </div>
       </main>
 

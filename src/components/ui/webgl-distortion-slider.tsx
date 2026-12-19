@@ -313,10 +313,11 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
       }}
       className={`relative cursor-pointer touch-pan-y overflow-hidden bg-black text-white outline-none select-none active:cursor-grabbing ${className}`}
     >
-      <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 h-full w-full ${plain ? "hidden" : ""}`} />
+      <canvas ref={canvas} aria-hidden="true" className={`selected-work-canvas absolute inset-0 h-full w-full ${plain ? "hidden" : ""}`} />
       {plain && (
-        <img src={slide.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={slide.src} alt="" className="selected-work-canvas absolute inset-0 h-full w-full object-cover" />
       )}
+      <div className="pointer-events-none absolute inset-0 bg-[#9a6542]/10 mix-blend-soft-light" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 md:p-10">
