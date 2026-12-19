@@ -55,14 +55,16 @@ export const LandingPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <section ref={heroRef} className="relative min-h-[92vh] overflow-hidden text-white">
-        <img
-          src={heroImage}
-          alt="Modern real estate architecture"
-          className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-          style={{
-            transform: `translate3d(0, ${heroProgress * 8}%, 0) scale(${1.04 + heroProgress * 0.08})`,
-          }}
-        />
+        <div className="hero-image-reveal absolute inset-0">
+          <img
+            src={heroImage}
+            alt="Modern real estate architecture"
+            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+            style={{
+              transform: `translate3d(0, ${heroProgress * 8}%, 0) scale(${1 + heroProgress * 0.08})`,
+            }}
+          />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35" />
 
         <nav

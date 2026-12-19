@@ -53,6 +53,25 @@ body {
   }
 }
 
+.hero-image-reveal {
+  transform-origin: center;
+  overflow: hidden;
+  animation: heroImageReveal 2.2s linear .1s both;
+  will-change: transform;
+}
+
+@keyframes heroImageReveal {
+  0%, 35% { transform: scale(.6); }
+  50% { transform: scale(.663); }
+  68% { transform: scale(.914); }
+  82% { transform: scale(.970); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image-reveal { animation: none; }
+}
+
 .animate-fadeIn {
   animation: fadeIn 0.5s ease-out;
 }
