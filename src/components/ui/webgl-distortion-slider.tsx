@@ -281,12 +281,11 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
 
   const go = useCallback((dir: 1 | -1) => engine.current?.go(dir), []);
 
-  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (!autoplay || paused) return;
+    if (!autoplay) return;
     const id = window.setInterval(() => go(1), autoplay * 1000);
     return () => window.clearInterval(id);
-  }, [autoplay, paused, go]);
+  }, [autoplay, go]);
 
   const slide = slides[index];
 
@@ -312,10 +311,6 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
         }
         go(1);
       }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
       className={`relative cursor-pointer touch-pan-y overflow-hidden bg-black text-white outline-none select-none active:cursor-grabbing ${className}`}
     >
       <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 h-full w-full ${plain ? "hidden" : ""}`} />
@@ -355,7 +350,7 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
               animationDuration: `${autoplay}s`,
               animationTimingFunction: "linear",
               animationFillMode: "both",
-              animationPlayState: paused ? "paused" : "running",
+              animationPlayState: "running",
             }}
           />
         </div>

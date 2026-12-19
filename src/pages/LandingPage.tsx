@@ -460,7 +460,6 @@ export const LandingPage = () => {
                 <p className="max-w-xs text-sm leading-relaxed text-gray-600">
                   A selection of places shaped for better living, stronger businesses and long-term value.
                 </p>
-                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">01 / 05 projects</p>
               </div>
             </div>
             <DistortionSlider
