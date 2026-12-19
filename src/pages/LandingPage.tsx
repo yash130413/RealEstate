@@ -452,11 +452,15 @@ export const LandingPage = () => {
           </section>
 
           <section id="selected-work" className="relative w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-black">
-            <div className="flex items-end justify-between gap-8 bg-[#f3ede3] px-6 py-14 md:px-10 md:py-16 lg:px-12">
-              <div>
-                <h2 className="max-w-3xl text-[clamp(2.7rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
-                  Properties that move people.
-                </h2>
+            <div className="grid items-end gap-8 bg-[#f3ede3] px-6 py-14 md:grid-cols-[minmax(0,1fr)_320px] md:px-10 md:py-16 lg:px-12">
+              <h2 className="max-w-3xl text-[clamp(2.7rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
+                Properties that move people.
+              </h2>
+              <div className="flex items-end justify-between gap-6 border-t border-gray-400/60 pt-4 md:block md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                <p className="max-w-xs text-sm leading-relaxed text-gray-600">
+                  A selection of places shaped for better living, stronger businesses and long-term value.
+                </p>
+                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">01 / 05 projects</p>
               </div>
             </div>
             <DistortionSlider
