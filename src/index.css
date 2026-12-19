@@ -56,12 +56,12 @@ body {
 .hero-image-reveal {
   transform-origin: center;
   overflow: hidden;
-  animation: heroImageReveal 2.2s linear .1s both;
+  animation: heroImageReveal 2.2s linear .2s both;
   will-change: transform;
 }
 
 @keyframes heroImageReveal {
-  0%, 35% { transform: scale(.6); }
+  0%, 25% { transform: scale(.6); }
   50% { transform: scale(.663); }
   68% { transform: scale(.914); }
   82% { transform: scale(.970); }

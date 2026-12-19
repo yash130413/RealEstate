@@ -186,7 +186,7 @@ export const LandingPage = () => {
       </section>
 
       <main className="flex-1">
-        <div className="max-w-7xl mx-auto px-6 py-20">
+        <div className="max-w-7xl mx-auto px-6 pt-20 pb-0">
           <section id="krato-roles" className="mb-20 py-8 lg:grid lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
             <div className="mb-10 lg:sticky lg:top-12 lg:h-fit">
               <p className="mb-5 text-sm font-medium text-gray-500">Krato for every role</p>
@@ -539,8 +539,44 @@ export const LandingPage = () => {
           </section>
 
           <FounderNotes />
+
+
         </div>
       </main>
+
+      <section className="relative h-[92vh] w-[100vw] max-w-none -translate-x-1/2 left-1/2 overflow-hidden bg-black text-white">
+        <img
+          src={heroImage}
+          alt="Modern real estate architecture"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 flex items-center px-6 py-10 md:px-10 lg:px-16">
+          <div className="mx-auto w-full max-w-[1440px]">
+            <div className="grid gap-8 md:grid-cols-[0.82fr_1.18fr] md:items-end">
+              <div>
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">Krato in numbers</p>
+                <h2 className="max-w-xl text-[clamp(2.2rem,4.5vw,4.8rem)] leading-[0.98] font-medium tracking-[-0.05em]">
+                  Real estate, measured across every move.
+                </h2>
+              </div>
+              <div className="grid grid-cols-2 border-t border-white/35 md:border-l md:border-t-0 md:pl-10">
+                {[
+                  ['12K+', 'Verified properties'],
+                  ['480+', 'Active builders'],
+                  ['3.2K', 'Broker connections'],
+                  ['₹82Cr', 'Investment tracked'],
+                ].map(([value, label]) => (
+                  <div key={label} className="border-b border-white/35 px-4 py-5 md:px-6 md:py-7">
+                    <p className="text-[clamp(2.2rem,4vw,4.4rem)] leading-none font-medium tracking-tight">{value}</p>
+                    <p className="mt-3 text-xs text-white/70 md:text-sm">{label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div id="krato-footer"><Footer /></div>
     </div>
