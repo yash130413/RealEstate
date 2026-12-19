@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Footer } from '../components/Footer';
 import { FounderNotes } from '../components/FounderNotes';
+import { ImagePlayer } from '../components/ui/image-player';
 import { DistortionSlider, type Slide } from '../components/ui/webgl-distortion-slider';
 import heroImage from '../assets/pexels-kelly-2833657.jpg';
 
@@ -418,28 +419,44 @@ export const LandingPage = () => {
                     title: 'Market discovery',
                     copy: 'Compare verified projects, locations and demand before you shortlist.',
                     time: 'Find in minutes',
-                    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=85',
+                    images: [
+                      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=85',
+                    ],
                   },
                   {
                     number: '02',
                     title: 'Property experience',
                     copy: 'Explore inventory through clear details, imagery and project specifications.',
                     time: 'Browse deeply',
-                    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=85',
+                    images: [
+                      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85',
+                    ],
                   },
                   {
                     number: '03',
                     title: 'Deal connections',
                     copy: 'Bring builders, brokers and qualified buyers into a focused conversation.',
                     time: 'Connect quickly',
-                    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85',
+                    images: [
+                      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?auto=format&fit=crop&w=800&q=85',
+                    ],
                   },
                   {
                     number: '04',
                     title: 'Investment clarity',
                     copy: 'Review ROI, market movement and project performance before you commit.',
                     time: 'Decide confidently',
-                    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=85',
+                    images: [
+                      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=85',
+                      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=85',
+                    ],
                   },
                 ]).map((stage, index) => {
                   const isOpen = openJourney === index;
@@ -466,7 +483,11 @@ export const LandingPage = () => {
                         {isOpen && (
                           <span className="absolute z-20 left-[46%] top-1/2 hidden -translate-y-1/2 items-center gap-3 rounded-lg bg-[#fffdfa] p-2 pr-4 shadow-[0_8px_30px_rgba(46,38,28,0.12)] md:flex">
                             <span className="h-20 w-32 overflow-hidden rounded-md">
-                              <img src={stage.image} alt="" className="h-full w-full object-cover" />
+                              <ImagePlayer
+                                images={stage.images}
+                                interval={220}
+                                className="h-full w-full"
+                              />
                             </span>
                             <span className="text-xs font-medium text-gray-700">{stage.time}</span>
                           </span>
