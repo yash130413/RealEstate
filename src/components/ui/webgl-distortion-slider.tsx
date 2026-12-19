@@ -259,15 +259,20 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
   }, [slides]);
 
   const start = useRef<{ x: number; w: number } | null>(null);
+  const ignoreClick = useRef(false);
   const onPointerDown = (e: React.PointerEvent) => {
     if ((e.target as Element).closest("button")) return;
     start.current = { x: e.clientX, w: e.currentTarget.clientWidth };
+    ignoreClick.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (!start.current) return;
     const d = (e.clientX - start.current.x) / start.current.w;
-    if (Math.abs(d) > 0.01) engine.current?.drag(d);
+    if (Math.abs(d) > 0.01) {
+      ignoreClick.current = true;
+      engine.current?.drag(d);
+    }
   };
   const onPointerUp = () => {
     start.current = null;
@@ -300,11 +305,18 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onClick={(e) => {
+        if ((e.target as Element).closest("button") || ignoreClick.current) {
+          ignoreClick.current = false;
+          return;
+        }
+        go(1);
+      }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`relative cursor-grab touch-pan-y overflow-hidden bg-black text-white outline-none select-none active:cursor-grabbing ${className}`}
+      className={`relative cursor-pointer touch-pan-y overflow-hidden bg-black text-white outline-none select-none active:cursor-grabbing ${className}`}
     >
       <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 h-full w-full ${plain ? "hidden" : ""}`} />
       {plain && (
@@ -328,26 +340,27 @@ export function DistortionSlider({ slides, intensity = 0.6, duration = 1.4, colo
             </p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-4">
-          <span className="font-mono text-sm tabular-nums text-white/70">
-            {String(index + 1).padStart(2, "0")}/{String(slides.length).padStart(2, "0")}
-          </span>
-          {([-1, 1] as const).map((dir) => (
-            <button
-              key={dir}
-              type="button"
-              onClick={() => go(dir)}
-              aria-label={dir === 1 ? "Next picture" : "Previous picture"}
-              className="grid size-11 place-items-center rounded-full border border-white/30 transition-[background-color,border-color,color] duration-300 hover:border-white hover:bg-white hover:text-black"
-            >
-              <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 ${dir === -1 ? "rotate-180" : ""}`}>
-                <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-            </button>
-          ))}
-        </div>
+        <span className="font-mono text-sm tabular-nums text-white/70">
+          {String(index + 1).padStart(2, "0")}/{String(slides.length).padStart(2, "0")}
+        </span>
       </div>
-      <style>{`@keyframes slide-title{from{transform:translateY(105%)}}@keyframes slide-caption{from{opacity:0;transform:translateY(8px)}}`}</style>
+
+      {autoplay && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/25">
+          <div
+            key={index}
+            className="h-full origin-left bg-white"
+            style={{
+              animationName: "timeline-progress",
+              animationDuration: `${autoplay}s`,
+              animationTimingFunction: "linear",
+              animationFillMode: "both",
+              animationPlayState: paused ? "paused" : "running",
+            }}
+          />
+        </div>
+      )}
+      <style>{`@keyframes slide-title{from{transform:translateY(105%)}}@keyframes slide-caption{from{opacity:0;transform:translateY(8px)}}@keyframes timeline-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
     </div>
   );
 }

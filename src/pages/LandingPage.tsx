@@ -468,6 +468,7 @@ export const LandingPage = () => {
               intensity={0.55}
               duration={1.25}
               colorSplit
+              autoplay={6}
               className="h-[78vh] w-full"
             />
           </section>
