@@ -2,7 +2,41 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Footer } from '../components/Footer';
+import { DistortionSlider, type Slide } from '../components/ui/webgl-distortion-slider';
 import heroImage from '../assets/pexels-kelly-2833657.jpg';
+
+const selectedWorkSlides: Slide[] = [
+  {
+    src: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1800&q=90',
+    alt: 'Modern apartment towers in the city',
+    title: 'Skyline Residences',
+    caption: 'Premium homes shaped around light, access and long-term city living.',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1800&q=90',
+    alt: 'Contemporary villa with a pool',
+    title: 'Arbor Villas',
+    caption: 'Private homes with quiet gardens, generous space and a slower pace.',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=90',
+    alt: 'Glass commercial tower from below',
+    title: 'Tech Park One',
+    caption: 'Grade-A commercial space built for growing teams and serious business.',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1800&q=90',
+    alt: 'Modern residence surrounded by greenery',
+    title: 'The Riverside',
+    caption: 'A waterfront address with everyday conveniences close to home.',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1800&q=90',
+    alt: 'Modern high-rise apartment facade',
+    title: 'Urban Heights',
+    caption: 'City apartments with considered amenities and strong rental potential.',
+  },
+];
 
 export const LandingPage = () => {
   const navigate = useNavigate();
@@ -415,6 +449,23 @@ export const LandingPage = () => {
                 })}
               </div>
             </div>
+          </section>
+
+          <section id="selected-work" className="relative w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-black">
+            <div className="flex items-end justify-between gap-8 bg-[#f3ede3] px-6 py-14 md:px-10 md:py-16 lg:px-12">
+              <div>
+                <h2 className="max-w-3xl text-[clamp(2.7rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
+                  Properties that move people.
+                </h2>
+              </div>
+            </div>
+            <DistortionSlider
+              slides={selectedWorkSlides}
+              intensity={0.55}
+              duration={1.25}
+              colorSplit
+              className="h-[78vh] w-full"
+            />
           </section>
         </div>
       </main>
