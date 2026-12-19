@@ -43,11 +43,10 @@ export const FounderNotes = () => {
   const [activeNote, setActiveNote] = useState(0);
 
   return (
-    <section className="relative w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-[#f7f3eb] px-6 py-20 md:px-10 md:py-24 lg:px-12">
+    <section className="relative w-[100vw] max-w-none -translate-x-1/2 left-1/2 bg-[#e7edf0] px-6 py-20 md:px-10 md:py-24 lg:px-12">
       <div className="mx-auto max-w-6xl">
         <div className="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_320px]">
           <div>
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#b04f2f]">Notes from the market</p>
             <h2 className="max-w-3xl text-[clamp(2.7rem,5vw,5.2rem)] leading-[0.98] font-medium tracking-[-0.055em] text-gray-950">
               People who build with Krato.
             </h2>
@@ -84,6 +83,31 @@ export const FounderNotes = () => {
           </div>
 
           <div className="relative h-[470px] md:h-[520px]">
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-[60] w-24 border-r border-gray-300/70 bg-[#eef1f0]">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 96 480"
+                preserveAspectRatio="none"
+                className="absolute inset-0 h-full w-full overflow-visible"
+              >
+                <path d="M18 16V464" fill="none" stroke="#222" strokeWidth="2.8" strokeLinecap="round" />
+                {Array.from({ length: 8 }, (_, ringIndex) => {
+                  const y = 34 + ringIndex * 52;
+                  return (
+                    <path
+                      key={ringIndex}
+                      d={`M18 ${y} C35 ${y - 19}, 72 ${y - 17}, 72 ${y} C72 ${y + 18}, 35 ${y + 19}, 18 ${y + 9}`}
+                      fill="none"
+                      stroke="#111"
+                      strokeWidth="3.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+
             {founderNotes.map((note, index) => {
               const isActive = activeNote === index;
               const distance = index - activeNote;
@@ -91,7 +115,7 @@ export const FounderNotes = () => {
               return (
                 <article
                   key={note.number}
-                  className={`absolute inset-x-0 top-0 h-[430px] overflow-hidden rounded-lg border border-gray-300/70 bg-[#fffdf8] shadow-[0_18px_55px_rgba(55,42,29,0.10)] transition-all duration-500 ease-out md:h-[480px] ${note.tone}`}
+                  className="absolute inset-x-0 top-0 h-[430px] overflow-hidden rounded-lg border border-gray-300/70 bg-[#fffdf8] shadow-[0_18px_55px_rgba(55,42,29,0.10)] transition-all duration-500 ease-out md:h-[480px]"
                   style={{
                     zIndex: isActive ? 40 : 20 - Math.abs(distance),
                     transform: isActive
@@ -100,14 +124,14 @@ export const FounderNotes = () => {
                     opacity: isActive ? 1 : 0.82,
                   }}
                 >
-                  <div className="absolute left-7 top-[-18px] h-9 w-28 rounded-t-lg border border-b-0 border-gray-300/70 bg-[#fffdf8]" />
-                  <div className="grid h-full md:grid-cols-[1fr_260px]">
+                  <div className={`absolute inset-x-0 top-0 h-2 ${note.tone}`} />
+                  <div className="grid h-full pl-24 md:grid-cols-[1fr_260px]">
                     <div className="relative flex flex-col justify-between p-7 md:p-10">
                       <div className="flex items-center justify-between border-b border-gray-300/70 pb-4">
                         <span className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">Krato field note {note.number}</span>
                         <span className="text-xs text-gray-400">{note.label}</span>
                       </div>
-                      <blockquote className="my-8 text-[clamp(1.65rem,3.2vw,3.2rem)] leading-[1.08] font-medium tracking-[-0.04em] text-gray-950">
+                      <blockquote className="my-7 text-[clamp(1.35rem,2.35vw,2.45rem)] leading-[1.05] font-medium tracking-[-0.035em] text-gray-950">
                         “{note.quote}”
                       </blockquote>
                       <div>
