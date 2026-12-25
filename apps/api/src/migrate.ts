@@ -1,12 +1,6 @@
-import crypto from 'node:crypto';
 import { createDirectPool } from './db';
+import { hashPassword } from './lib/password';
 import type { Property, Lead, UserRole } from '@krato/shared';
-
-const hashPassword = (password: string): string => {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${hash}`;
-};
 
 const seedUsers: { id: string; name: string; email: string; password: string; role: UserRole }[] = [
   {

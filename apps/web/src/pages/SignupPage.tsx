@@ -67,8 +67,8 @@ export const SignupPage = () => {
     setError(null);
     setSubmitting(true);
     try {
-      await signup(email, password, role);
-      navigate(`/dashboard/${role}`);
+      const user = await signup(email, password, role);
+      navigate(`/dashboard/${user.role}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account.');
     } finally {

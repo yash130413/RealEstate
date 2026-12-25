@@ -1,12 +1,15 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store';
+
+const ROLE_SEGMENTS = ['builder', 'broker', 'investor'] as const;
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { isAuthenticated, authChecked } = useAuthStore();
+  const { isAuthenticated, authChecked, user } = useAuthStore();
+  const location = useLocation();
 
   if (!authChecked) {
     return (
@@ -21,8 +24,17 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
+  }
+
+  const workspace = location.pathname.split('/')[2];
+  if (
+    workspace &&
+    ROLE_SEGMENTS.includes(workspace as (typeof ROLE_SEGMENTS)[number]) &&
+    workspace !== user.role
+  ) {
+    return <Navigate to={`/dashboard/${user.role}`} replace />;
   }
 
   return <>{children}</>;

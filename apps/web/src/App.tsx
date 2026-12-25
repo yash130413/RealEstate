@@ -11,6 +11,11 @@ import { BrokerDashboard } from './features/broker/BrokerDashboard';
 import { InvestorDashboard } from './features/investor/InvestorDashboard';
 import { useAppStore, useAuthStore } from './store';
 
+const DashboardHome = () => {
+  const user = useAuthStore((state) => state.user);
+  return <Navigate to={`/dashboard/${user?.role || 'broker'}`} replace />;
+};
+
 function App() {
   const { theme } = useAppStore();
   const { hydrateSession } = useAuthStore();
@@ -42,7 +47,7 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/dashboard/broker" replace />} />
+          <Route index element={<DashboardHome />} />
           <Route path="builder" element={<BuilderDashboard view="overview" />} />
           <Route path="builder/properties" element={<BuilderDashboard view="properties" />} />
           <Route path="builder/leads" element={<BuilderDashboard view="leads" />} />
