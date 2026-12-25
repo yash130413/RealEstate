@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import { Search, Heart, MapPin, Bed, Bath, Maximize, Download, SlidersHorizontal, Grid3x3, List } from 'lucide-react';
 import { Button, Card } from '../../components/ui';
 import { StatCard } from '../../components/StatCard';
-import { mockProperties } from '../../utils/mockData';
 import { useAppStore } from '../../store';
+import { Property } from '../../types';
 
 export const BrokerDashboard = () => {
-  const [properties, setProperties] = useState(mockProperties);
+  const [properties, setProperties] = useState<Property[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {

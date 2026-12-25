@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { TrendingUp, DollarSign, BarChart3, ArrowUpRight } from 'lucide-react';
 import { Card } from '../../components/ui';
-import { mockProperties } from '../../utils/mockData';
+import { Property } from '../../types';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RePieChart, Pie, Cell } from 'recharts';
 
 export const InvestorDashboard = () => {
-  const [properties, setProperties] = useState(mockProperties.filter((p) => p.roi));
+  const [properties, setProperties] = useState<Property[]>([]);
   const [animateStats, setAnimateStats] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState('6M');
 
@@ -22,7 +22,7 @@ export const InvestorDashboard = () => {
   }, []);
 
   const totalInvestment = properties.reduce((sum, p) => sum + p.price, 0);
-  const avgROI = properties.reduce((sum, p) => sum + (p.roi || 0), 0) / properties.length;
+  const avgROI = properties.length ? properties.reduce((sum, p) => sum + (p.roi || 0), 0) / properties.length : 0;
   const totalReturns = properties.reduce((sum, p) => sum + (p.expectedReturns || 0), 0);
 
   const roiData = [

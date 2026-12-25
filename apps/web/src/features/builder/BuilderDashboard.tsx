@@ -6,14 +6,13 @@ import { DataTable } from '../../components/DataTable';
 import { ActivityFeed } from '../../components/ActivityFeed';
 import { QuickActions } from '../../components/QuickActions';
 import { ChartCard } from '../../components/ChartCard';
-import { mockProperties, mockLeads } from '../../utils/mockData';
-import { Property } from '../../types';
+import { Property, Lead } from '../../types';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export const BuilderDashboard = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [properties, setProperties] = useState(mockProperties);
-  const [leads, setLeads] = useState(mockLeads);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
   const [dateRange, setDateRange] = useState('7d');
 
   useEffect(() => {
