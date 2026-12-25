@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Building2, Users, TrendingUp, Download, UserPlus, FileText, DollarSign } from 'lucide-react';
 import { Button, Modal, Input, Select } from '../../components/ui';
 import { StatCard } from '../../components/StatCard';
@@ -12,9 +12,25 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, R
 
 export const BuilderDashboard = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [properties] = useState(mockProperties);
-  const [leads] = useState(mockLeads);
+  const [properties, setProperties] = useState(mockProperties);
+  const [leads, setLeads] = useState(mockLeads);
   const [dateRange, setDateRange] = useState('7d');
+
+  useEffect(() => {
+    fetch('/api/properties')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.properties?.length) setProperties(data.properties);
+      })
+      .catch(() => {});
+
+    fetch('/api/leads')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.leads?.length) setLeads(data.leads);
+      })
+      .catch(() => {});
+  }, []);
 
   // Analytics data
   const leadsData = [

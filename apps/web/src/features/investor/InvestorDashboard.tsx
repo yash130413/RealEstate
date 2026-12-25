@@ -5,12 +5,20 @@ import { mockProperties } from '../../utils/mockData';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RePieChart, Pie, Cell } from 'recharts';
 
 export const InvestorDashboard = () => {
-  const [properties] = useState(mockProperties.filter((p) => p.roi));
+  const [properties, setProperties] = useState(mockProperties.filter((p) => p.roi));
   const [animateStats, setAnimateStats] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState('6M');
 
   useEffect(() => {
     setAnimateStats(true);
+    fetch('/api/properties')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.properties?.length) {
+          setProperties(data.properties.filter((p: { roi?: number }) => p.roi));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const totalInvestment = properties.reduce((sum, p) => sum + p.price, 0);

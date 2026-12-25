@@ -55,6 +55,8 @@ export const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>('broker');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovered: false });
   const showcaseRef = useRef<HTMLDivElement>(null);
 
@@ -63,10 +65,18 @@ export const LoginPage = () => {
 
   const activeRole = roleMeta[role];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(email, password, role);
-    navigate(`/dashboard/${role}`);
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(email, password, role);
+      navigate(`/dashboard/${role}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleShowcaseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -235,6 +245,11 @@ export const LoginPage = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              {error && (
+                <div className="rounded-xl border border-[#b04f2f]/30 bg-[#b04f2f]/10 px-4 py-3 text-xs font-medium text-[#8c3b20] dark:text-[#f5a78e]">
+                  {error}
+                </div>
+              )}
               {/* Interactive 3D-Lifted Role Selector */}
               <div>
                 <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
@@ -327,10 +342,11 @@ export const LoginPage = () => {
               {/* Submit Button with Sheen & Micro-motion */}
               <button
                 type="submit"
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gray-950 px-6 py-3.5 text-sm font-medium text-white shadow-[0_12px_28px_rgba(17,24,39,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b04f2f] hover:shadow-[0_16px_32px_rgba(176,79,47,0.3)] active:translate-y-0 dark:bg-white dark:text-gray-950 dark:hover:bg-[#b04f2f] dark:hover:text-white"
+                disabled={submitting}
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gray-950 px-6 py-3.5 text-sm font-medium text-white shadow-[0_12px_28px_rgba(17,24,39,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b04f2f] hover:shadow-[0_16px_32px_rgba(176,79,47,0.3)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-gray-950 dark:hover:bg-[#b04f2f] dark:hover:text-white"
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
-                <span className="relative">Sign in as {activeRole.label}</span>
+                <span className="relative">{submitting ? 'Signing in...' : `Sign in as ${activeRole.label}`}</span>
                 <ArrowUpRight className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </form>

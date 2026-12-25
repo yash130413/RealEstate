@@ -1,4 +1,4 @@
-import { Property, Lead } from '../types';
+import { Property, Lead } from './types';
 
 export const mockProperties: Property[] = [
   {

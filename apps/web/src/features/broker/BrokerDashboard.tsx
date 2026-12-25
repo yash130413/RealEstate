@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Heart, MapPin, Bed, Bath, Maximize, Download, SlidersHorizontal, Grid3x3, List } from 'lucide-react';
 import { Button, Card } from '../../components/ui';
 import { StatCard } from '../../components/StatCard';
@@ -6,8 +6,17 @@ import { mockProperties } from '../../utils/mockData';
 import { useAppStore } from '../../store';
 
 export const BrokerDashboard = () => {
-  const [properties] = useState(mockProperties);
+  const [properties, setProperties] = useState(mockProperties);
   const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    fetch('/api/properties')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.properties?.length) setProperties(data.properties);
+      })
+      .catch(() => {});
+  }, []);
   const [selectedCity, setSelectedCity] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
   const [priceRange, setPriceRange] = useState('all');
