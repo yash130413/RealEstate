@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { TrendingUp, DollarSign, BarChart3, ArrowUpRight, MapPin, Download } from 'lucide-react';
 import { Card } from '../../components/ui';
 import { Property } from '../../types';
+import { useAppStore } from '../../store';
 import { apiFetch } from '../../utils/api';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart as RePieChart, Pie, Cell } from 'recharts';
 
@@ -11,10 +12,11 @@ export const InvestorDashboard = ({ view = 'analytics' }: { view?: InvestorView 
   const [properties, setProperties] = useState<Property[]>([]);
   const [animateStats, setAnimateStats] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState('6M');
+  const searchQuery = useAppStore((state) => state.searchQuery);
 
   useEffect(() => {
     setAnimateStats(true);
-    apiFetch('/api/properties')
+    apiFetch('/api/investor/properties')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.properties?.length) {
@@ -23,6 +25,14 @@ export const InvestorDashboard = ({ view = 'analytics' }: { view?: InvestorView 
       })
       .catch(() => {});
   }, []);
+
+  const query = searchQuery.trim().toLowerCase();
+  const visibleProperties = properties.filter(
+    (property) =>
+      !query ||
+      property.title.toLowerCase().includes(query) ||
+      property.location.city.toLowerCase().includes(query)
+  );
 
   const totalInvestment = properties.reduce((sum, p) => sum + p.price, 0);
   const avgROI = properties.length ? properties.reduce((sum, p) => sum + (p.roi || 0), 0) / properties.length : 0;
@@ -127,7 +137,7 @@ export const InvestorDashboard = ({ view = 'analytics' }: { view?: InvestorView 
 
       {view === 'properties' ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {properties.map((property) => (
+          {visibleProperties.map((property) => (
             <div
               key={property.id}
               className="overflow-hidden rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] dark:border-gray-800 dark:bg-gray-900 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(46,38,28,0.12)]"
@@ -390,7 +400,7 @@ export const InvestorDashboard = ({ view = 'analytics' }: { view?: InvestorView 
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {properties.map((property, index) => (
+              {visibleProperties.map((property, index) => (
                 <tr 
                   key={property.id} 
                   className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 cursor-pointer group"

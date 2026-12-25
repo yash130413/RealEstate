@@ -9,7 +9,8 @@ export type BrokerView = 'discover' | 'saved' | 'messages';
 
 export const BrokerDashboard = ({ view = 'discover' }: { view?: BrokerView }) => {
   const [properties, setProperties] = useState<Property[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const searchQuery = useAppStore((state) => state.searchQuery);
+  const setSearchQuery = useAppStore((state) => state.setSearchQuery);
   const [selectedCity, setSelectedCity] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
   const [priceRange, setPriceRange] = useState('all');
@@ -49,7 +50,7 @@ export const BrokerDashboard = ({ view = 'discover' }: { view?: BrokerView }) =>
   const { savedProperties, toggleSaveProperty } = useAppStore();
 
   useEffect(() => {
-    apiFetch('/api/properties')
+    apiFetch('/api/broker/properties')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.properties) setProperties(data.properties);
@@ -61,7 +62,11 @@ export const BrokerDashboard = ({ view = 'discover' }: { view?: BrokerView }) =>
   const types = ['all', 'apartment', 'villa', 'commercial', 'plot'];
 
   const filteredProperties = properties.filter((property) => {
-    const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const query = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      property.title.toLowerCase().includes(query) ||
+      property.location.city.toLowerCase().includes(query);
     const matchesCity = selectedCity === 'all' || property.location.city === selectedCity;
     const matchesType = selectedType === 'all' || property.type === selectedType;
     
@@ -291,8 +296,8 @@ export const BrokerDashboard = ({ view = 'discover' }: { view?: BrokerView }) =>
                 <input
                   type="text"
                   placeholder="Search properties..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#f3ede3]/60 dark:bg-gray-800 border border-[#d8cfbf] dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4f6cb8]/20 focus:border-gray-950 dark:text-gray-100 transition-all duration-200"
                 />
               </div>

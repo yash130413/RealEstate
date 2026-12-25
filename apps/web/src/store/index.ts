@@ -13,9 +13,17 @@ interface AuthState {
   logout: () => void;
 }
 
+const savedBaseForRole = (role?: User['role']) => {
+  if (role === 'investor') return '/api/investor/saved';
+  if (role === 'broker') return '/api/broker/saved';
+  return null;
+};
+
 interface AppState {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
   savedProperties: SavedProperty[];
   fetchSavedProperties: () => Promise<void>;
   toggleSaveProperty: (propertyId: string) => Promise<void>;
@@ -88,11 +96,14 @@ export const useAuthStore = create<AuthState>((set) => ({
 export const useAppStore = create<AppState>((set) => ({
   theme: 'light',
   toggleTheme: () => set((state) => ({ theme: state.theme === 'light' ? 'dark' : 'light' })),
+  searchQuery: '',
+  setSearchQuery: (query) => set({ searchQuery: query }),
   savedProperties: [],
   fetchSavedProperties: async () => {
-    if (!getStoredToken()) return;
+    const base = savedBaseForRole(useAuthStore.getState().user?.role);
+    if (!getStoredToken() || !base) return;
     try {
-      const res = await apiFetch('/api/saved-properties');
+      const res = await apiFetch(base);
       if (!res.ok) return;
       const data = await res.json();
       set({ savedProperties: data.savedProperties || [] });
@@ -109,9 +120,10 @@ export const useAppStore = create<AppState>((set) => ({
       return { savedProperties: [...state.savedProperties, { propertyId, savedAt: new Date().toISOString() }] };
     });
 
-    if (getStoredToken()) {
+    const base = savedBaseForRole(useAuthStore.getState().user?.role);
+    if (getStoredToken() && base) {
       try {
-        await apiFetch('/api/saved-properties/toggle', {
+        await apiFetch(`${base}/toggle`, {
           method: 'POST',
           body: JSON.stringify({ propertyId }),
         });

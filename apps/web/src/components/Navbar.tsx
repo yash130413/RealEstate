@@ -1,18 +1,48 @@
 import { useState, useRef, useEffect } from 'react';
-import { Search, Bell, User, Settings, LogOut, ChevronDown, Moon, Sun } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Search, Bell, User, Settings, LogOut, ChevronDown, Moon, Sun, LayoutDashboard } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore, useAppStore } from '../store';
 import { getRoleTheme } from '../utils/roleTheme';
+import type { UserRole } from '../types';
+
+const pageMeta = (pathname: string, role?: UserRole) => {
+  if (pathname.endsWith('/settings')) {
+    return { title: 'Settings', placeholder: 'Search this workspace' };
+  }
+
+  if (role === 'builder') {
+    if (pathname.endsWith('/properties')) return { title: 'Inventory', placeholder: 'Search listings or cities' };
+    if (pathname.endsWith('/leads')) return { title: 'Leads', placeholder: 'Search leads or properties' };
+    if (pathname.endsWith('/analytics')) return { title: 'Analytics', placeholder: 'Search your developments' };
+    return { title: 'Overview', placeholder: 'Search your developments' };
+  }
+
+  if (role === 'investor') {
+    if (pathname.endsWith('/properties')) return { title: 'Opportunities', placeholder: 'Search yield or city' };
+    if (pathname.endsWith('/reports')) return { title: 'Reports', placeholder: 'Search the portfolio' };
+    return { title: 'Portfolio', placeholder: 'Search opportunities' };
+  }
+
+  if (pathname.endsWith('/saved')) return { title: 'Saved', placeholder: 'Search saved listings' };
+  if (pathname.endsWith('/messages')) return { title: 'Messages', placeholder: 'Search conversations' };
+  return { title: 'Discover', placeholder: 'Search properties, cities, or builders' };
+};
 
 export const Navbar = () => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [notificationCount] = useState(3);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuthStore();
-  const { theme, toggleTheme } = useAppStore();
+  const { theme, toggleTheme, searchQuery, setSearchQuery } = useAppStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const roleTheme = getRoleTheme(user?.role);
+  const page = pageMeta(location.pathname, user?.role);
+
+  useEffect(() => {
+    setSearchQuery('');
+    setIsUserMenuOpen(false);
+  }, [location.pathname, setSearchQuery]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -26,16 +56,31 @@ export const Navbar = () => {
   }, []);
 
   const handleLogout = () => {
+    setSearchQuery('');
     logout();
     navigate('/login');
   };
 
+  const searchField = (
+    <div className={`relative w-full transition-all duration-200 ${searchFocused ? 'scale-[1.01]' : ''}`}>
+      <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+      <input
+        type="search"
+        value={searchQuery}
+        placeholder={page.placeholder}
+        onChange={(event) => setSearchQuery(event.target.value)}
+        onFocus={() => setSearchFocused(true)}
+        onBlur={() => setSearchFocused(false)}
+        className={`w-full pl-10 pr-4 py-2 text-sm bg-[#f3ede3]/70 dark:bg-gray-900 border border-[#d8cfbf] dark:border-gray-700 rounded-full focus:outline-none focus:ring-2 dark:text-gray-100 placeholder:text-gray-400 transition-all duration-200 ${roleTheme.focusClass}`}
+      />
+    </div>
+  );
+
   return (
-    <nav className="sticky top-0 z-50 h-16 bg-[#fffdfa]/90 dark:bg-gray-950/90 backdrop-blur-xl border-b border-[#d8cfbf] dark:border-gray-800">
-      <div className="h-full px-6 flex items-center justify-between">
-        {/* Left: Brand & Role Pill */}
-        <div className="flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2.5 group">
+    <header className="sticky top-0 z-50 bg-[#fffdfa]/90 dark:bg-gray-950/90 backdrop-blur-xl border-b border-[#d8cfbf] dark:border-gray-800">
+      <div className="h-16 px-4 md:px-6 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <span className="text-lg font-semibold tracking-tight text-gray-950 dark:text-white transition-opacity group-hover:opacity-75">
               Krato
             </span>
@@ -46,24 +91,15 @@ export const Navbar = () => {
             <span className={`h-1.5 w-1.5 rounded-full ${roleTheme.accentBg}`} />
             {roleTheme.label}
           </span>
-        </div>
-
-        {/* Center: Search */}
-        <div className="hidden md:flex flex-1 max-w-xl mx-8">
-          <div className={`relative w-full transition-all duration-200 ${searchFocused ? 'scale-[1.01]' : ''}`}>
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search properties, locations, or builders..."
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              className="w-full pl-10 pr-4 py-2 text-sm bg-[#f3ede3]/70 dark:bg-gray-900 border border-[#d8cfbf] dark:border-gray-700 rounded-full focus:outline-none focus:ring-2 focus:ring-[#b04f2f]/20 focus:border-gray-950 dark:focus:border-white dark:text-gray-100 placeholder:text-gray-400 transition-all duration-200"
-            />
+          <div className="hidden lg:block min-w-0 border-l border-[#d8cfbf] dark:border-gray-800 pl-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-400">Workspace</p>
+            <p className="text-sm font-medium text-gray-950 dark:text-gray-100 truncate">{page.title}</p>
           </div>
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2">
+        <div className="hidden md:flex flex-1 max-w-xl">{searchField}</div>
+
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
@@ -81,14 +117,9 @@ export const Navbar = () => {
             className="relative p-2 text-gray-600 dark:text-gray-400 hover:text-gray-950 dark:hover:text-gray-100 hover:bg-[#f3ede3] dark:hover:bg-gray-800 rounded-full transition-all duration-200 group"
           >
             <Bell className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
-            {notificationCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-[#b04f2f] text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
-                {notificationCount}
-              </span>
-            )}
+            <span className={`absolute top-2 right-2 h-2 w-2 rounded-full ${roleTheme.badgeClass}`} />
           </button>
 
-          {/* User Menu */}
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -99,7 +130,7 @@ export const Navbar = () => {
               </div>
               <div className="hidden lg:block text-left">
                 <p className="text-sm font-medium text-gray-950 dark:text-gray-100 leading-tight">{user?.name}</p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 capitalize">{user?.role}</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 capitalize">{page.title}</p>
               </div>
               <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -109,18 +140,21 @@ export const Navbar = () => {
                 <div className="px-4 py-3 border-b border-[#d8cfbf]/60 dark:border-gray-800">
                   <p className="text-sm font-medium text-gray-950 dark:text-gray-100">{user?.name}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{user?.email}</p>
+                  <p className={`mt-2 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${roleTheme.pillClass}`}>
+                    {roleTheme.label}
+                  </p>
                 </div>
 
                 <div className="py-1.5">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
-                      navigate('/dashboard/settings');
+                      navigate(`/dashboard/${user?.role || 'broker'}`);
                     }}
                     className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-[#f3ede3] dark:hover:bg-gray-800 transition-colors flex items-center gap-3"
                   >
-                    <User className="w-4 h-4" />
-                    Profile
+                    <LayoutDashboard className="w-4 h-4" />
+                    {roleTheme.label} home
                   </button>
                   <button
                     onClick={() => {
@@ -148,6 +182,7 @@ export const Navbar = () => {
           </div>
         </div>
       </div>
-    </nav>
+      <div className="px-4 pb-3 md:hidden">{searchField}</div>
+    </header>
   );
 };

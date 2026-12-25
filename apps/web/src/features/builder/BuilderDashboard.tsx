@@ -20,6 +20,7 @@ import { ActivityFeed } from '../../components/ActivityFeed';
 import { QuickActions } from '../../components/QuickActions';
 import { ChartCard } from '../../components/ChartCard';
 import { Property, Lead } from '../../types';
+import { useAppStore } from '../../store';
 import { apiFetch } from '../../utils/api';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -31,18 +32,19 @@ export const BuilderDashboard = ({ view = 'overview' }: { view?: BuilderView }) 
   const [properties, setProperties] = useState<Property[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [dateRange, setDateRange] = useState('7d');
-  const [propertySearch, setPropertySearch] = useState('');
   const [leadStatusFilter, setLeadStatusFilter] = useState<string>('all');
+  const searchQuery = useAppStore((state) => state.searchQuery);
+  const setSearchQuery = useAppStore((state) => state.setSearchQuery);
 
   useEffect(() => {
-    apiFetch('/api/properties')
+    apiFetch('/api/builder/properties')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.properties) setProperties(data.properties);
       })
       .catch(() => {});
 
-    apiFetch('/api/leads')
+    apiFetch('/api/builder/leads')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.leads) setLeads(data.leads);
@@ -53,7 +55,7 @@ export const BuilderDashboard = ({ view = 'overview' }: { view?: BuilderView }) 
   const handleLeadStatusChange = async (leadId: string, nextStatus: Lead['status']) => {
     setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: nextStatus } : l)));
     try {
-      await apiFetch(`/api/leads/${leadId}`, {
+      await apiFetch(`/api/builder/leads/${leadId}`, {
         method: 'PATCH',
         body: JSON.stringify({ status: nextStatus }),
       });
@@ -218,15 +220,22 @@ export const BuilderDashboard = ({ view = 'overview' }: { view?: BuilderView }) 
     },
   ];
 
+  const query = searchQuery.trim().toLowerCase();
   const filteredProperties = properties.filter(
     (p) =>
-      p.title.toLowerCase().includes(propertySearch.toLowerCase()) ||
-      p.location.city.toLowerCase().includes(propertySearch.toLowerCase())
+      !query ||
+      p.title.toLowerCase().includes(query) ||
+      p.location.city.toLowerCase().includes(query)
   );
 
-  const filteredLeads = leads.filter(
-    (l) => leadStatusFilter === 'all' || l.status === leadStatusFilter
-  );
+  const filteredLeads = leads.filter((l) => {
+    const matchesStatus = leadStatusFilter === 'all' || l.status === leadStatusFilter;
+    const matchesQuery =
+      !query ||
+      l.name.toLowerCase().includes(query) ||
+      l.propertyTitle.toLowerCase().includes(query);
+    return matchesStatus && matchesQuery;
+  });
 
   const viewTitles: Record<BuilderView, { title: string; italic: string; subtitle: string }> = {
     overview: {
@@ -310,8 +319,8 @@ export const BuilderDashboard = ({ view = 'overview' }: { view?: BuilderView }) 
               <input
                 type="text"
                 placeholder="Search properties or cities..."
-                value={propertySearch}
-                onChange={(e) => setPropertySearch(e.target.value)}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#fffdfa] dark:bg-gray-900 border border-[#d8cfbf] dark:border-gray-800 rounded-full focus:outline-none focus:border-gray-950"
               />
             </div>
@@ -518,7 +527,7 @@ const AddPropertyModal = ({
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await apiFetch('/api/properties', {
+      const res = await apiFetch('/api/builder/properties', {
         method: 'POST',
         body: JSON.stringify({
           title: formData.title,

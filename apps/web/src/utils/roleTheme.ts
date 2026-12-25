@@ -14,6 +14,8 @@ export interface RoleTheme {
   activeNavClass: string;
   activeBarBg: string;
   iconBgClass: string;
+  focusClass: string;
+  badgeClass: string;
 }
 
 const themes: Record<UserRole, RoleTheme> = {
@@ -31,6 +33,8 @@ const themes: Record<UserRole, RoleTheme> = {
     activeNavClass: 'bg-[#dcecdf]/80 text-gray-950 dark:bg-[#95c96a]/15 dark:text-[#b7e494]',
     activeBarBg: 'bg-[#4d8b31]',
     iconBgClass: 'bg-[#dcecdf] text-[#1f4d28] dark:bg-[#95c96a]/20 dark:text-[#b7e494]',
+    focusClass: 'focus:ring-[#4d8b31]/25 focus:border-[#4d8b31]',
+    badgeClass: 'bg-[#4d8b31]',
   },
   broker: {
     role: 'broker',
@@ -46,6 +50,8 @@ const themes: Record<UserRole, RoleTheme> = {
     activeNavClass: 'bg-[#e1e7f6]/85 text-gray-950 dark:bg-[#9aaedc]/15 dark:text-[#bac8eb]',
     activeBarBg: 'bg-[#4f6cb8]',
     iconBgClass: 'bg-[#e1e7f6] text-[#263c73] dark:bg-[#9aaedc]/20 dark:text-[#bac8eb]',
+    focusClass: 'focus:ring-[#4f6cb8]/25 focus:border-[#4f6cb8]',
+    badgeClass: 'bg-[#4f6cb8]',
   },
   investor: {
     role: 'investor',
@@ -61,6 +67,8 @@ const themes: Record<UserRole, RoleTheme> = {
     activeNavClass: 'bg-[#efe2d5]/90 text-gray-950 dark:bg-[#d8a46f]/15 dark:text-[#ebc096]',
     activeBarBg: 'bg-[#b04f2f]',
     iconBgClass: 'bg-[#efe2d5] text-[#6d3c16] dark:bg-[#d8a46f]/20 dark:text-[#ebc096]',
+    focusClass: 'focus:ring-[#b04f2f]/25 focus:border-[#b04f2f]',
+    badgeClass: 'bg-[#b04f2f]',
   },
 };
 

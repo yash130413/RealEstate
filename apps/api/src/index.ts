@@ -2,10 +2,11 @@ import http from 'node:http';
 import { pool } from './db';
 import { matchPath, sendJson, type Route } from './lib/http';
 import { authenticate, authorize } from './middleware/auth';
-import { authRoutes } from './routes/auth';
-import { leadRoutes } from './routes/leads';
-import { propertyRoutes } from './routes/properties';
-import { savedPropertyRoutes } from './routes/savedProperties';
+import { handleError } from './middleware/errorHandler';
+import { authRoutes } from './modules/auth/auth.routes';
+import { brokerRoutes } from './modules/broker/broker.routes';
+import { builderRoutes } from './modules/builder/builder.routes';
+import { investorRoutes } from './modules/investor/investor.routes';
 
 const PORT = Number(process.env.API_PORT || 3001);
 
@@ -20,9 +21,9 @@ const routes: Route[] = [
     },
   },
   ...authRoutes,
-  ...propertyRoutes,
-  ...leadRoutes,
-  ...savedPropertyRoutes,
+  ...builderRoutes,
+  ...brokerRoutes,
+  ...investorRoutes,
 ];
 
 const server = http.createServer(async (req, res) => {
@@ -48,17 +49,13 @@ const server = http.createServer(async (req, res) => {
     let auth = null;
 
     if (route.auth) {
-      auth = authenticate(req, res);
-      if (!auth) return;
-      if (Array.isArray(route.auth) && !authorize(auth, res, route.auth)) return;
+      auth = authenticate(req);
+      if (Array.isArray(route.auth)) authorize(auth, route.auth);
     }
 
     await route.handler({ req, res, url, params, auth });
   } catch (err) {
-    console.error('API error:', err);
-    if (!res.headersSent) {
-      sendJson(res, 500, { error: err instanceof Error ? err.message : 'Internal server error' });
-    }
+    handleError(res, err);
   }
 });
 
