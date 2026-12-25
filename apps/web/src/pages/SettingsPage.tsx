@@ -8,6 +8,8 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { useAuthStore } from '../store';
+import { getRoleTheme } from '../utils/roleTheme';
 
 interface EnvironmentVariable {
   id: number;
@@ -31,38 +33,41 @@ const SettingField = ({
   onCopy,
 }: SettingFieldProps) => (
   <div>
-    <div className="mb-3 flex items-center gap-2">
-      <label className="text-sm font-medium text-[#c7c7c7]">{label}</label>
+    <div className="mb-2 flex items-center gap-2">
+      <label className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+        {label}
+      </label>
       <Info
         aria-label={`${label} information`}
-        className="h-3.5 w-3.5 text-[#696b69]"
+        className="h-3.5 w-3.5 text-gray-400"
       />
     </div>
-    <div className="flex items-center gap-3 rounded-lg border border-[#2d2f2d] bg-[#191b19] px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3.5 py-2.5 dark:border-gray-700 dark:bg-gray-800">
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 flex-1 bg-transparent text-sm text-[#d8d8d8] outline-none placeholder:text-[#5d605d]"
+        className="min-w-0 flex-1 bg-transparent text-sm text-gray-950 outline-none placeholder:text-gray-400 dark:text-gray-100"
         aria-label={label}
       />
       <button
         type="button"
         onClick={onCopy}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f2f2f2] text-[#171817] transition-colors hover:bg-white"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-950 text-white transition-colors hover:bg-[#b04f2f] dark:bg-white dark:text-gray-950"
         aria-label={`Copy ${label}`}
       >
-        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
       </button>
     </div>
   </div>
 );
 
 export const SettingsPage = () => {
+  const { user } = useAuthStore();
+  const roleTheme = getRoleTheme(user?.role);
+
   const [buildCommand, setBuildCommand] = useState('npm run build');
   const [outputDirectory, setOutputDirectory] = useState('dist');
-  const [installCommand, setInstallCommand] = useState(
-    'yarn install | npm install | pnpm install | bun install'
-  );
+  const [installCommand, setInstallCommand] = useState('npm install');
   const [environmentOpen, setEnvironmentOpen] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [copyError, setCopyError] = useState('');
@@ -107,14 +112,30 @@ export const SettingsPage = () => {
   };
 
   return (
-    <div className="min-h-full py-2">
-      <section className="mx-auto max-w-5xl overflow-hidden rounded-xl border border-[#292b29] bg-[#111211] shadow-2xl shadow-black/20">
-        <div className="px-7 py-7 sm:px-8">
-          <h1 className="mb-8 text-xl font-semibold text-[#ededed]">
-            Build and Output Settings
-          </h1>
+    <div className="min-h-full space-y-6 animate-fadeIn">
+      {/* Editorial Settings Header */}
+      <div className={`rounded-2xl border border-[#d8cfbf] ${roleTheme.surfaceBg} p-6 md:p-8 text-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100`}>
+        <span className={`inline-flex items-center gap-2 rounded-full ${roleTheme.accentBg} px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-950`}>
+          {roleTheme.eyebrow}
+        </span>
+        <h1 className="mt-3 text-3xl font-medium tracking-[-0.04em]">
+          Workspace{' '}
+          <span className="italic font-normal" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+            settings.
+          </span>
+        </h1>
+        <p className="mt-2 text-sm text-gray-700 dark:text-gray-400">
+          Manage your build configuration, environment variables, and account preferences.
+        </p>
+      </div>
 
-          <div className="space-y-7">
+      <section className="overflow-hidden rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] shadow-[0_18px_40px_rgba(46,38,28,0.06)] dark:border-gray-800 dark:bg-gray-900">
+        <div className="px-7 py-7 sm:px-8">
+          <h2 className="mb-6 text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100">
+            Build and Output Settings
+          </h2>
+
+          <div className="space-y-6">
             <SettingField
               label="Build Command"
               value={buildCommand}
@@ -141,29 +162,29 @@ export const SettingsPage = () => {
           </div>
 
           {copyError && (
-            <p role="alert" className="mt-4 text-sm text-red-400">
+            <p role="alert" className="mt-4 text-sm text-[#b04f2f]">
               {copyError}
             </p>
           )}
         </div>
 
-        <div className="border-t border-[#292b29]">
+        <div className="border-t border-[#d8cfbf] dark:border-gray-800">
           <button
             type="button"
             onClick={() => setEnvironmentOpen((open) => !open)}
-            className="flex w-full items-center gap-3 px-7 py-6 text-left text-base font-semibold text-[#ededed] transition-colors hover:bg-[#171817] sm:px-8"
+            className="flex w-full items-center gap-3 px-7 py-5 text-left text-base font-medium text-gray-950 transition-colors hover:bg-[#f3ede3]/60 dark:text-gray-100 dark:hover:bg-gray-800 sm:px-8"
             aria-expanded={environmentOpen}
           >
             {environmentOpen ? (
-              <ChevronDown className="h-4 w-4 text-[#8b8d8b]" />
+              <ChevronDown className="h-4 w-4 text-gray-500" />
             ) : (
-              <ChevronRight className="h-4 w-4 text-[#8b8d8b]" />
+              <ChevronRight className="h-4 w-4 text-gray-500" />
             )}
             Environment Variables
           </button>
 
           {environmentOpen && (
-            <div className="border-t border-[#292b29] px-7 py-6 sm:px-8">
+            <div className="border-t border-[#d8cfbf] px-7 py-6 dark:border-gray-800 sm:px-8">
               <div className="space-y-3">
                 {environmentVariables.map((variable) => (
                   <div key={variable.id} className="flex gap-3">
@@ -178,7 +199,7 @@ export const SettingsPage = () => {
                       }
                       placeholder="KEY"
                       aria-label="Environment variable key"
-                      className="w-1/3 rounded-lg border border-[#2d2f2d] bg-[#191b19] px-3 py-2.5 text-sm text-[#d8d8d8] outline-none placeholder:text-[#5d605d] focus:border-[#5f6260]"
+                      className="w-1/3 rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3 py-2.5 text-sm text-gray-950 outline-none placeholder:text-gray-400 focus:border-gray-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                     />
                     <input
                       value={variable.value}
@@ -191,12 +212,12 @@ export const SettingsPage = () => {
                       }
                       placeholder="Value"
                       aria-label="Environment variable value"
-                      className="min-w-0 flex-1 rounded-lg border border-[#2d2f2d] bg-[#191b19] px-3 py-2.5 text-sm text-[#d8d8d8] outline-none placeholder:text-[#5d605d] focus:border-[#5f6260]"
+                      className="min-w-0 flex-1 rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3 py-2.5 text-sm text-gray-950 outline-none placeholder:text-gray-400 focus:border-gray-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                     />
                     <button
                       type="button"
                       onClick={() => removeEnvironmentVariable(variable.id)}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#777977] transition-colors hover:bg-[#242624] hover:text-red-400"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-[#efe2d5] hover:text-[#b04f2f] dark:hover:bg-gray-800"
                       aria-label="Remove environment variable"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -208,9 +229,9 @@ export const SettingsPage = () => {
               <button
                 type="button"
                 onClick={addEnvironmentVariable}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#353735] px-3 py-2 text-sm text-[#d7d7d7] transition-colors hover:bg-[#242624]"
+                className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#d8cfbf] bg-[#fffdfa] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-gray-950 transition-colors hover:bg-[#f3ede3] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
                 Add variable
               </button>
             </div>

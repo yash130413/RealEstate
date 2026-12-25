@@ -38,11 +38,11 @@ export const DataTable = ({ columns, data, onRowClick, actions = true }: DataTab
   });
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-[#fffdfa] dark:bg-gray-900 rounded-2xl border border-[#d8cfbf] dark:border-gray-800 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
+            <tr className="bg-[#f3ede3]/70 dark:bg-gray-900/50 border-b border-[#d8cfbf] dark:border-gray-800">
               {columns.map((column) => (
                 <th
                   key={column.key}
@@ -70,12 +70,12 @@ export const DataTable = ({ columns, data, onRowClick, actions = true }: DataTab
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody className="divide-y divide-[#d8cfbf]/60 dark:divide-gray-800">
             {sortedData.map((row, index) => (
               <tr
                 key={index}
                 onClick={() => onRowClick?.(row)}
-                className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150 group cursor-pointer"
+                className="hover:bg-[#f3ede3]/50 dark:hover:bg-gray-800/50 transition-colors duration-150 group cursor-pointer"
               >
                 {columns.map((column) => (
                   <td key={column.key} className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">

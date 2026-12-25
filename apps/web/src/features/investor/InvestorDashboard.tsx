@@ -43,10 +43,10 @@ export const InvestorDashboard = () => {
   ];
 
   const typeDistribution = [
-    { name: 'Apartment', value: 45, color: '#0ea5e9' },
-    { name: 'Villa', value: 25, color: '#8b5cf6' },
-    { name: 'Commercial', value: 20, color: '#10b981' },
-    { name: 'Plot', value: 10, color: '#f59e0b' },
+    { name: 'Apartment', value: 45, color: '#b04f2f' },
+    { name: 'Villa', value: 25, color: '#d8a46f' },
+    { name: 'Commercial', value: 20, color: '#4d8b31' },
+    { name: 'Plot', value: 10, color: '#4f6cb8' },
   ];
 
   const stats = [
@@ -55,93 +55,105 @@ export const InvestorDashboard = () => {
       value: `₹${(totalInvestment / 10000000).toFixed(1)}Cr`,
       icon: DollarSign,
       change: '+12.5%',
-      color: 'bg-green-500',
+      color: 'bg-[#efe2d5] text-[#6d3c16]',
     },
     {
       label: 'Average ROI',
       value: `${avgROI.toFixed(1)}%`,
       icon: TrendingUp,
       change: '+0.8%',
-      color: 'bg-blue-500',
+      color: 'bg-[#d8a46f] text-gray-950',
     },
     {
       label: 'Expected Returns',
       value: `₹${(totalReturns / 10000000).toFixed(2)}Cr`,
       icon: BarChart3,
       change: '+18.2%',
-      color: 'bg-purple-500',
+      color: 'bg-[#b04f2f] text-white',
     },
   ];
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Investment Analytics</h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">Track your portfolio performance and insights</p>
-        </div>
-        <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-          {['1M', '3M', '6M', '1Y', 'ALL'].map((period) => (
-            <button
-              key={period}
-              onClick={() => setSelectedPeriod(period)}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-200 ${
-                selectedPeriod === period
-                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-              }`}
-            >
-              {period}
-            </button>
-          ))}
+      {/* Investor Editorial Banner (#efe2d5 / #d8a46f) */}
+      <div className="rounded-2xl border border-[#dec5ad] bg-[#efe2d5] p-6 md:p-8 text-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#d8a46f] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-950">
+              03 / For Investors
+            </span>
+            <h1 className="mt-3 text-3xl md:text-4xl font-medium tracking-[-0.04em]">
+              Find opportunities{' '}
+              <span className="italic font-normal" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+                worth backing.
+              </span>
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-gray-700 dark:text-gray-400">
+              Compare locations, estimate returns and track market signals before making your next investment.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 bg-[#fffdfa] dark:bg-gray-800 border border-[#dec5ad] dark:border-gray-700 rounded-full p-1">
+            {['1M', '3M', '6M', '1Y', 'ALL'].map((period) => (
+              <button
+                key={period}
+                onClick={() => setSelectedPeriod(period)}
+                className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 ${
+                  selectedPeriod === period
+                    ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-950 dark:hover:text-gray-100'
+                }`}
+              >
+                {period}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {stats.map((stat, index) => (
-          <Card 
-            key={stat.label} 
-            className="p-6 group hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer relative overflow-hidden"
+          <div
+            key={stat.label}
+            className="rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] dark:border-gray-800 dark:bg-gray-900 p-6 group hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(46,38,28,0.09)] transition-all duration-300 cursor-pointer relative overflow-hidden"
             style={{
-              animation: animateStats ? `slideUp 0.5s ease-out ${index * 0.1}s both` : 'none'
+              animation: animateStats ? `slideUp 0.5s ease-out ${index * 0.1}s both` : 'none',
             }}
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative flex items-start justify-between">
               <div className="flex-1">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{stat.label}</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-3 group-hover:scale-105 transition-transform duration-300">{stat.value}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400 mb-2">{stat.label}</p>
+                <p className="text-3xl font-medium tracking-tight text-gray-950 dark:text-gray-100 mb-3">{stat.value}</p>
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 rounded-md">
-                    <ArrowUpRight className="w-3 h-3 text-green-600 dark:text-green-400" />
-                    <p className="text-xs text-green-600 dark:text-green-400 font-semibold">{stat.change}</p>
+                  <div className="flex items-center gap-1 px-2.5 py-1 bg-[#dcecdf] dark:bg-[#95c96a]/20 rounded-full">
+                    <ArrowUpRight className="w-3 h-3 text-[#1f4d28] dark:text-[#b7e494]" />
+                    <p className="text-xs text-[#1f4d28] dark:text-[#b7e494] font-semibold">{stat.change}</p>
                   </div>
                   <span className="text-xs text-gray-500 dark:text-gray-400">vs last month</span>
                 </div>
               </div>
-              <div className={`${stat.color} w-14 h-14 rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
-                <stat.icon className="w-7 h-7 text-white" />
+              <div className={`${stat.color} w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                <stat.icon className="w-6 h-6" />
               </div>
             </div>
-          </Card>
+          </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="p-6 hover:shadow-lg transition-all duration-300">
+        <Card className="p-6 rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] dark:border-gray-800 dark:bg-gray-900 hover:shadow-[0_18px_40px_rgba(46,38,28,0.08)] transition-all duration-300">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">ROI Trend</h3>
-            <div className="flex items-center gap-2 text-sm">
-              <div className="w-3 h-3 bg-primary-500 rounded-full animate-pulse" />
-              <span className="text-gray-600 dark:text-gray-400">Live</span>
+            <h3 className="text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100">ROI Trend</h3>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+              <div className="w-2.5 h-2.5 bg-[#b04f2f] rounded-full animate-pulse" />
+              <span>Live</span>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={roiData}>
               <defs>
                 <linearGradient id="colorRoi" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="#b04f2f" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#b04f2f" stopOpacity={0}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.1} />
@@ -159,9 +171,9 @@ export const InvestorDashboard = () => {
               <Line 
                 type="monotone" 
                 dataKey="roi" 
-                stroke="#0ea5e9" 
+                stroke="#b04f2f" 
                 strokeWidth={3} 
-                dot={{ fill: '#0ea5e9', r: 5, strokeWidth: 2, stroke: '#fff' }}
+                dot={{ fill: '#b04f2f', r: 5, strokeWidth: 2, stroke: '#fff' }}
                 activeDot={{ r: 7, strokeWidth: 3 }}
                 fill="url(#colorRoi)"
               />
@@ -227,8 +239,8 @@ export const InvestorDashboard = () => {
           <BarChart data={cityData}>
             <defs>
               <linearGradient id="colorBar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.9}/>
-                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.6}/>
+                <stop offset="5%" stopColor="#b04f2f" stopOpacity={0.9}/>
+                <stop offset="95%" stopColor="#d8a46f" stopOpacity={0.75}/>
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.1} />

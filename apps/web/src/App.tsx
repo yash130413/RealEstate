@@ -39,8 +39,15 @@ function App() {
         >
           <Route index element={<Navigate to="/dashboard/broker" replace />} />
           <Route path="builder" element={<BuilderDashboard />} />
+          <Route path="builder/properties" element={<BuilderDashboard />} />
+          <Route path="builder/leads" element={<BuilderDashboard />} />
+          <Route path="builder/analytics" element={<BuilderDashboard />} />
           <Route path="broker" element={<BrokerDashboard />} />
+          <Route path="broker/saved" element={<BrokerDashboard />} />
+          <Route path="broker/messages" element={<BrokerDashboard />} />
           <Route path="investor" element={<InvestorDashboard />} />
+          <Route path="investor/properties" element={<InvestorDashboard />} />
+          <Route path="investor/reports" element={<InvestorDashboard />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>

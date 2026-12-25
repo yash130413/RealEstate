@@ -5,7 +5,10 @@ import { Footer } from '../components/Footer';
 
 export const DashboardLayout = () => {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+    <div
+      className="min-h-screen bg-[#f3ede3] text-gray-950 dark:bg-gray-950 dark:text-gray-100 flex flex-col"
+      style={{ fontFamily: '"Avenir Next", "Helvetica Neue", Arial, sans-serif' }}
+    >
       <Navbar />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />

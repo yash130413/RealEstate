@@ -58,7 +58,7 @@ export const BuilderDashboard = () => {
       description: 'Rajesh Kumar inquired about Luxury Skyline Apartments',
       timestamp: '2 minutes ago',
       icon: UserPlus,
-      iconColor: 'bg-blue-500',
+      iconColor: 'bg-[#4d8b31]',
     },
     {
       id: '2',
@@ -66,7 +66,7 @@ export const BuilderDashboard = () => {
       description: 'Green Valley Villas - Price updated',
       timestamp: '1 hour ago',
       icon: Building2,
-      iconColor: 'bg-green-500',
+      iconColor: 'bg-gray-950',
     },
     {
       id: '3',
@@ -74,7 +74,7 @@ export const BuilderDashboard = () => {
       description: 'Floor plans added to Tech Park Commercial',
       timestamp: '3 hours ago',
       icon: FileText,
-      iconColor: 'bg-purple-500',
+      iconColor: 'bg-[#b04f2f]',
     },
     {
       id: '4',
@@ -82,14 +82,14 @@ export const BuilderDashboard = () => {
       description: 'Amit Patel signed agreement',
       timestamp: '5 hours ago',
       icon: TrendingUp,
-      iconColor: 'bg-green-500',
+      iconColor: 'bg-[#4d8b31]',
     },
   ];
 
   const quickActions = [
-    { label: 'Add New Property', icon: Plus, onClick: () => setIsAddModalOpen(true), color: 'bg-primary-600' },
-    { label: 'View All Leads', icon: Users, onClick: () => {}, color: 'bg-blue-600' },
-    { label: 'Generate Report', icon: FileText, onClick: () => {}, color: 'bg-purple-600' },
+    { label: 'Add New Property', icon: Plus, onClick: () => setIsAddModalOpen(true), color: 'bg-gray-950' },
+    { label: 'View All Leads', icon: Users, onClick: () => {}, color: 'bg-[#4d8b31]' },
+    { label: 'Generate Report', icon: FileText, onClick: () => {}, color: 'bg-[#b04f2f]' },
   ];
 
   const tableColumns = [
@@ -189,38 +189,57 @@ export const BuilderDashboard = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header Section */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Overview of your real estate operations</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <select
-            value={dateRange}
-            onChange={(e) => setDateRange(e.target.value)}
-            className="px-4 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-100"
-          >
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-          </select>
-          <Button variant="secondary" size="sm">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
-          <Button onClick={() => setIsAddModalOpen(true)} size="sm">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Property
-          </Button>
+    <div className="space-y-6 animate-fadeIn">
+      {/* Builder Editorial Banner (#dcecdf / #95c96a) */}
+      <div className="rounded-2xl border border-[#b8d8be] bg-[#dcecdf] p-6 md:p-8 text-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#95c96a] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-950">
+              01 / For Builders
+            </span>
+            <h1 className="mt-3 text-3xl md:text-4xl font-medium tracking-[-0.04em]">
+              Build with a{' '}
+              <span className="italic font-normal" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+                clearer view.
+              </span>
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-gray-700 dark:text-gray-400">
+              Control project inventory, monitor demand and move qualified opportunities from launch to handover.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value)}
+              className="px-4 py-2.5 text-sm bg-[#fffdfa] dark:bg-gray-800 border border-[#b8d8be] dark:border-gray-700 rounded-full focus:outline-none dark:text-gray-100"
+            >
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+            </select>
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-full border border-gray-950/20 bg-[#fffdfa] px-4 py-2.5 text-sm font-medium text-gray-950 transition-colors hover:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            >
+              <Download className="w-4 h-4" />
+              Export
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-gray-950 px-5 py-2.5 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b04f2f] dark:bg-white dark:text-gray-950"
+            >
+              <Plus className="w-4 h-4" />
+              Add Property
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat) => (
-          <StatCard key={stat.title} {...stat} />
+          <StatCard key={stat.title} {...stat} role="builder" />
         ))}
       </div>
 
@@ -253,7 +272,7 @@ export const BuilderDashboard = () => {
                       color: '#fff',
                     }}
                   />
-                  <Line type="monotone" dataKey="leads" stroke="#3b82f6" strokeWidth={2} dot={{ fill: '#3b82f6', r: 4 }} />
+                  <Line type="monotone" dataKey="leads" stroke="#4d8b31" strokeWidth={2.5} dot={{ fill: '#4d8b31', r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -272,7 +291,7 @@ export const BuilderDashboard = () => {
                       color: '#fff',
                     }}
                   />
-                  <Bar dataKey="revenue" fill="#10b981" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="revenue" fill="#95c96a" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

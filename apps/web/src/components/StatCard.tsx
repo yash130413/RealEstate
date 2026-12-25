@@ -1,5 +1,6 @@
-import { LucideIcon } from 'lucide-react';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { LucideIcon, TrendingUp, TrendingDown } from 'lucide-react';
+import { UserRole } from '../types';
+import { getRoleTheme } from '../utils/roleTheme';
 
 interface StatCardProps {
   title: string;
@@ -8,34 +9,40 @@ interface StatCardProps {
   icon: LucideIcon;
   trend?: 'up' | 'down';
   sparklineData?: number[];
+  role?: UserRole;
 }
 
-export const StatCard = ({ title, value, change, icon: Icon, trend, sparklineData }: StatCardProps) => {
-  const isPositive = trend === 'up' || (change && change > 0);
+export const StatCard = ({ title, value, change, icon: Icon, trend, sparklineData, role }: StatCardProps) => {
+  const isPositive = trend === 'up' || (change !== undefined && change > 0);
+  const roleTheme = getRoleTheme(role);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-200 group">
+    <div className="bg-[#fffdfa] dark:bg-gray-900 rounded-2xl p-6 border border-[#d8cfbf] dark:border-gray-800 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(46,38,28,0.09)] transition-all duration-300 group">
       <div className="flex items-start justify-between mb-4">
-        <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-          <Icon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+        <div className={`w-10 h-10 rounded-xl ${roleTheme.iconBgClass} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+          <Icon className="w-5 h-5" />
         </div>
         {change !== undefined && (
-          <div className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${
-            isPositive 
-              ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' 
-              : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
-          }`}>
+          <div
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
+              isPositive
+                ? 'bg-[#dcecdf] text-[#1f4d28] dark:bg-[#95c96a]/20 dark:text-[#b7e494]'
+                : 'bg-[#efe2d5] text-[#b04f2f] dark:bg-[#b04f2f]/20 dark:text-[#f5a78e]'
+            }`}
+          >
             {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
             {Math.abs(change)}%
           </div>
         )}
       </div>
-      
+
       <div className="space-y-1">
-        <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+        <h3 className="text-2xl font-medium tracking-tight text-gray-950 dark:text-gray-100">
           {value}
         </h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400">
+          {title}
+        </p>
       </div>
 
       {sparklineData && sparklineData.length > 0 && (
@@ -43,14 +50,17 @@ export const StatCard = ({ title, value, change, icon: Icon, trend, sparklineDat
           <svg className="w-full h-full" viewBox="0 0 100 30" preserveAspectRatio="none">
             <polyline
               fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className={isPositive ? 'text-green-500' : 'text-red-500'}
-              points={sparklineData.map((value, index) => {
-                const x = (index / (sparklineData.length - 1)) * 100;
-                const y = 30 - (value / Math.max(...sparklineData)) * 30;
-                return `${x},${y}`;
-              }).join(' ')}
+              stroke={roleTheme.chartPrimary}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={sparklineData
+                .map((val, index) => {
+                  const x = (index / (sparklineData.length - 1)) * 100;
+                  const y = 30 - (val / Math.max(...sparklineData)) * 26;
+                  return `${x},${y}`;
+                })
+                .join(' ')}
             />
           </svg>
         </div>

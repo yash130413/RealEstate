@@ -7,12 +7,12 @@ interface ChartCardProps {
 
 export const ChartCard = ({ title, subtitle, children, action }: ChartCardProps) => {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 hover:shadow-lg transition-all duration-200">
+    <div className="bg-[#fffdfa] dark:bg-gray-900 rounded-2xl border border-[#d8cfbf] dark:border-gray-800 p-6 hover:shadow-[0_18px_40px_rgba(46,38,28,0.08)] transition-all duration-300">
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
+          <h3 className="text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100">{title}</h3>
           {subtitle && (
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>
           )}
         </div>
         {action && <div>{action}</div>}

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Search, Heart, MapPin, Bed, Bath, Maximize, Download, SlidersHorizontal, Grid3x3, List } from 'lucide-react';
-import { Button, Card } from '../../components/ui';
 import { StatCard } from '../../components/StatCard';
 import { useAppStore } from '../../store';
 import { Property } from '../../types';
@@ -69,39 +68,56 @@ export const BrokerDashboard = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header Section */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Discover Properties</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Find the perfect property for your clients</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="secondary" size="sm">
-            <Download className="w-4 h-4 mr-2" />
-            Export
-          </Button>
-          <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+    <div className="space-y-6 animate-fadeIn">
+      {/* Broker Editorial Banner (#e1e7f6 / #9aaedc) */}
+      <div className="rounded-2xl border border-[#c2cde9] bg-[#e1e7f6] p-6 md:p-8 text-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#9aaedc] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-950">
+              02 / For Brokers
+            </span>
+            <h1 className="mt-3 text-3xl md:text-4xl font-medium tracking-[-0.04em]">
+              Turn access into{' '}
+              <span className="italic font-normal" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+                opportunity.
+              </span>
+            </h1>
+            <p className="mt-2 max-w-xl text-sm text-gray-700 dark:text-gray-400">
+              Discover verified listings, compare available inventory and connect directly with the right builders.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
             <button
-              onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-md transition-all duration-200 ${
-                viewMode === 'grid'
-                  ? 'bg-white dark:bg-gray-700 shadow-sm'
-                  : 'hover:bg-gray-200 dark:hover:bg-gray-700'
-              }`}
+              type="button"
+              className="inline-flex items-center gap-2 rounded-full border border-gray-950/20 bg-[#fffdfa] px-4 py-2.5 text-sm font-medium text-gray-950 transition-colors hover:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             >
-              <Grid3x3 className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+              <Download className="w-4 h-4" />
+              Export
             </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`p-2 rounded-md transition-all duration-200 ${
-                viewMode === 'list'
-                  ? 'bg-white dark:bg-gray-700 shadow-sm'
-                  : 'hover:bg-gray-200 dark:hover:bg-gray-700'
-              }`}
-            >
-              <List className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-            </button>
+            <div className="flex items-center gap-1 bg-[#fffdfa] dark:bg-gray-800 border border-[#c2cde9] dark:border-gray-700 rounded-full p-1">
+              <button
+                onClick={() => setViewMode('grid')}
+                aria-label="Grid view"
+                className={`p-2 rounded-full transition-all duration-200 ${
+                  viewMode === 'grid'
+                    ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950'
+                    : 'text-gray-600 hover:text-gray-950 dark:text-gray-400'
+                }`}
+              >
+                <Grid3x3 className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                aria-label="List view"
+                className={`p-2 rounded-full transition-all duration-200 ${
+                  viewMode === 'list'
+                    ? 'bg-gray-950 text-white dark:bg-white dark:text-gray-950'
+                    : 'text-gray-600 hover:text-gray-950 dark:text-gray-400'
+                }`}
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -109,31 +125,31 @@ export const BrokerDashboard = () => {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {stats.map((stat) => (
-          <StatCard key={stat.title} {...stat} />
+          <StatCard key={stat.title} {...stat} role="broker" />
         ))}
       </div>
 
       {/* Filters Section */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+      <div className="bg-[#fffdfa] dark:bg-gray-900 rounded-2xl border border-[#d8cfbf] dark:border-gray-800 p-6">
         <div className="flex items-center gap-2 mb-4">
-          <SlidersHorizontal className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Filters</h3>
+          <SlidersHorizontal className="w-4 h-4 text-[#4f6cb8]" />
+          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">Filters</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search properties..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-100 transition-all duration-200"
+              className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#f3ede3]/60 dark:bg-gray-800 border border-[#d8cfbf] dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4f6cb8]/20 focus:border-gray-950 dark:text-gray-100 transition-all duration-200"
             />
           </div>
           <select
             value={selectedCity}
             onChange={(e) => setSelectedCity(e.target.value)}
-            className="px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-100 transition-all duration-200"
+            className="px-4 py-2.5 text-sm bg-[#f3ede3]/60 dark:bg-gray-800 border border-[#d8cfbf] dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4f6cb8]/20 dark:text-gray-100 transition-all duration-200"
           >
             {cities.map((city) => (
               <option key={city} value={city}>
@@ -144,7 +160,7 @@ export const BrokerDashboard = () => {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-100 transition-all duration-200"
+            className="px-4 py-2.5 text-sm bg-[#f3ede3]/60 dark:bg-gray-800 border border-[#d8cfbf] dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4f6cb8]/20 dark:text-gray-100 transition-all duration-200"
           >
             {types.map((type) => (
               <option key={type} value={type}>
@@ -155,7 +171,7 @@ export const BrokerDashboard = () => {
           <select
             value={priceRange}
             onChange={(e) => setPriceRange(e.target.value)}
-            className="px-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:text-gray-100 transition-all duration-200"
+            className="px-4 py-2.5 text-sm bg-[#f3ede3]/60 dark:bg-gray-800 border border-[#d8cfbf] dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4f6cb8]/20 dark:text-gray-100 transition-all duration-200"
           >
             <option value="all">All Prices</option>
             <option value="0-5">Under ₹5Cr</option>
@@ -175,37 +191,36 @@ export const BrokerDashboard = () => {
       {/* Properties Grid */}
       <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' : 'space-y-4'}>
         {filteredProperties.map((property) => (
-          <Card 
-            key={property.id} 
-            hover 
-            className="overflow-hidden group cursor-pointer"
+          <div
+            key={property.id}
+            className="overflow-hidden rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] dark:border-gray-800 dark:bg-gray-900 group cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(46,38,28,0.12)]"
           >
-            <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
+            <div className="relative h-48 overflow-hidden bg-[#e1e7f6] dark:bg-gray-800">
               <img
                 src={property.images[0]}
                 alt={property.title}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
               {/* Save Button */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleSaveProperty(property.id);
                 }}
-                className="absolute top-3 right-3 w-9 h-9 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white hover:scale-110 transition-all duration-200 shadow-lg z-10"
+                className="absolute top-3 right-3 w-9 h-9 bg-[#fffdfa]/95 backdrop-blur-sm rounded-full flex items-center justify-center hover:scale-110 transition-all duration-200 shadow-lg z-10"
               >
                 <Heart
-                  className={`w-5 h-5 transition-all duration-200 ${
-                    isSaved(property.id) ? 'fill-red-500 text-red-500 scale-110' : 'text-gray-600'
+                  className={`w-4 h-4 transition-all duration-200 ${
+                    isSaved(property.id) ? 'fill-[#b04f2f] text-[#b04f2f] scale-110' : 'text-gray-700'
                   }`}
                 />
               </button>
 
               {/* Property Type Badge */}
               <div className="absolute bottom-3 left-3">
-                <span className="px-3 py-1.5 bg-white/95 backdrop-blur-sm rounded-full text-xs font-semibold text-gray-900 capitalize shadow-lg">
+                <span className="px-3 py-1 bg-[#e1e7f6]/95 backdrop-blur-sm rounded-full text-xs font-semibold text-gray-950 capitalize shadow-sm">
                   {property.type}
                 </span>
               </div>
@@ -213,7 +228,7 @@ export const BrokerDashboard = () => {
               {/* ROI Badge */}
               {property.roi && (
                 <div className="absolute top-3 left-3">
-                  <span className="px-3 py-1.5 bg-green-500/95 backdrop-blur-sm rounded-full text-xs font-semibold text-white shadow-lg">
+                  <span className="px-3 py-1 bg-gray-950/90 backdrop-blur-sm rounded-full text-xs font-semibold text-white shadow-sm">
                     {property.roi}% ROI
                   </span>
                 </div>
@@ -221,47 +236,50 @@ export const BrokerDashboard = () => {
             </div>
 
             <div className="p-5">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-1">
+              <h3 className="text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100 mb-1.5 group-hover:text-[#4f6cb8] transition-colors line-clamp-1">
                 {property.title}
               </h3>
-              
-              <div className="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-3">
-                <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
+
+              <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-3">
+                <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
                 <span className="line-clamp-1">{property.location.city}</span>
               </div>
-              
-              <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4 pb-4 border-b border-gray-200 dark:border-gray-700">
+
+              <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-400 mb-4 pb-4 border-b border-[#d8cfbf]/60 dark:border-gray-800">
                 {property.bedrooms && (
                   <div className="flex items-center">
-                    <Bed className="w-4 h-4 mr-1" />
+                    <Bed className="w-3.5 h-3.5 mr-1" />
                     {property.bedrooms}
                   </div>
                 )}
                 {property.bathrooms && (
                   <div className="flex items-center">
-                    <Bath className="w-4 h-4 mr-1" />
+                    <Bath className="w-3.5 h-3.5 mr-1" />
                     {property.bathrooms}
                   </div>
                 )}
                 <div className="flex items-center">
-                  <Maximize className="w-4 h-4 mr-1" />
+                  <Maximize className="w-3.5 h-3.5 mr-1" />
                   {property.area}
                 </div>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Price</p>
-                  <p className="text-xl font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400 mb-0.5">Price</p>
+                  <p className="text-xl font-medium tracking-tight text-gray-950 dark:text-gray-100">
                     ₹{(property.price / 10000000).toFixed(2)}Cr
                   </p>
                 </div>
-                <Button size="sm" className="group-hover:scale-105 transition-transform duration-200">
+                <button
+                  type="button"
+                  className="rounded-full bg-gray-950 px-4 py-2 text-xs font-medium text-white transition-all duration-300 group-hover:bg-[#b04f2f] dark:bg-white dark:text-gray-950"
+                >
                   View Details
-                </Button>
+                </button>
               </div>
             </div>
-          </Card>
+          </div>
         ))}
       </div>
 

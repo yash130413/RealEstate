@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Bell, User, Settings, LogOut, ChevronDown, Moon, Sun } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore, useAppStore } from '../store';
+import { getRoleTheme } from '../utils/roleTheme';
 
 export const Navbar = () => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -11,6 +12,7 @@ export const Navbar = () => {
   const { user, logout } = useAuthStore();
   const { theme, toggleTheme } = useAppStore();
   const navigate = useNavigate();
+  const roleTheme = getRoleTheme(user?.role);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -29,51 +31,58 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 h-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-800/50">
+    <nav className="sticky top-0 z-50 h-16 bg-[#fffdfa]/90 dark:bg-gray-950/90 backdrop-blur-xl border-b border-[#d8cfbf] dark:border-gray-800">
       <div className="h-full px-6 flex items-center justify-between">
-        {/* Left: Logo */}
-        <div className="flex items-center gap-8">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg flex items-center justify-center shadow-lg shadow-primary-500/30">
-              <span className="text-white font-bold text-sm">RE</span>
-            </div>
-            <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">Krato</span>
-          </div>
+        {/* Left: Brand & Role Pill */}
+        <div className="flex items-center gap-4">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <span className="text-lg font-semibold tracking-tight text-gray-950 dark:text-white transition-opacity group-hover:opacity-75">
+              Krato
+            </span>
+          </Link>
+          <span
+            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${roleTheme.pillClass}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${roleTheme.accentBg}`} />
+            {roleTheme.label}
+          </span>
         </div>
 
         {/* Center: Search */}
         <div className="hidden md:flex flex-1 max-w-xl mx-8">
-          <div className={`relative w-full transition-all duration-200 ${searchFocused ? 'scale-[1.02]' : ''}`}>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <div className={`relative w-full transition-all duration-200 ${searchFocused ? 'scale-[1.01]' : ''}`}>
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
               placeholder="Search properties, locations, or builders..."
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setSearchFocused(false)}
-              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 dark:text-gray-100 placeholder:text-gray-400 transition-all duration-200"
+              className="w-full pl-10 pr-4 py-2 text-sm bg-[#f3ede3]/70 dark:bg-gray-900 border border-[#d8cfbf] dark:border-gray-700 rounded-full focus:outline-none focus:ring-2 focus:ring-[#b04f2f]/20 focus:border-gray-950 dark:focus:border-white dark:text-gray-100 placeholder:text-gray-400 transition-all duration-200"
             />
           </div>
         </div>
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2">
-          {/* Theme Toggle */}
-          <button 
+          <button
             onClick={toggleTheme}
-            className="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200 group"
+            aria-label="Toggle theme"
+            className="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-950 dark:hover:text-gray-100 hover:bg-[#f3ede3] dark:hover:bg-gray-800 rounded-full transition-all duration-200 group"
           >
             {theme === 'light' ? (
-              <Moon className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+              <Moon className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
             ) : (
-              <Sun className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+              <Sun className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
             )}
           </button>
 
-          {/* Notifications */}
-          <button className="relative p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200 group">
-            <Bell className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
+          <button
+            aria-label="Notifications"
+            className="relative p-2 text-gray-600 dark:text-gray-400 hover:text-gray-950 dark:hover:text-gray-100 hover:bg-[#f3ede3] dark:hover:bg-gray-800 rounded-full transition-all duration-200 group"
+          >
+            <Bell className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
             {notificationCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center animate-pulse">
+              <span className="absolute top-1 right-1 w-4 h-4 bg-[#b04f2f] text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
                 {notificationCount}
               </span>
             )}
@@ -83,47 +92,52 @@ export const Navbar = () => {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all duration-200 group"
+              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 hover:bg-[#f3ede3] dark:hover:bg-gray-800 rounded-full transition-all duration-200"
             >
-              <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-lg flex items-center justify-center shadow-sm">
-                <User className="w-4 h-4 text-white" />
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold ${roleTheme.iconBgClass}`}>
+                {user?.name?.charAt(0).toUpperCase() || <User className="w-4 h-4" />}
               </div>
               <div className="hidden lg:block text-left">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{user?.name}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{user?.role}</p>
+                <p className="text-sm font-medium text-gray-950 dark:text-gray-100 leading-tight">{user?.name}</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 capitalize">{user?.role}</p>
               </div>
               <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
-            {/* Dropdown Menu */}
             {isUserMenuOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-2 animate-scaleIn origin-top-right">
-                <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{user?.name}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{user?.email}</p>
+              <div className="absolute right-0 mt-2 w-56 bg-[#fffdfa] dark:bg-gray-900 rounded-2xl shadow-[0_20px_50px_rgba(46,38,28,0.14)] border border-[#d8cfbf] dark:border-gray-800 py-2 animate-scaleIn origin-top-right">
+                <div className="px-4 py-3 border-b border-[#d8cfbf]/60 dark:border-gray-800">
+                  <p className="text-sm font-medium text-gray-950 dark:text-gray-100">{user?.name}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{user?.email}</p>
                 </div>
-                
-                <div className="py-2">
+
+                <div className="py-1.5">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
                       navigate('/dashboard/settings');
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150 flex items-center gap-3"
+                    className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-[#f3ede3] dark:hover:bg-gray-800 transition-colors flex items-center gap-3"
                   >
                     <User className="w-4 h-4" />
                     Profile
                   </button>
-                  <button className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-150 flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      navigate('/dashboard/settings');
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-[#f3ede3] dark:hover:bg-gray-800 transition-colors flex items-center gap-3"
+                  >
                     <Settings className="w-4 h-4" />
                     Settings
                   </button>
                 </div>
 
-                <div className="border-t border-gray-100 dark:border-gray-700 pt-2">
+                <div className="border-t border-[#d8cfbf]/60 dark:border-gray-800 pt-1.5">
                   <button
                     onClick={handleLogout}
-                    className="w-full px-4 py-2 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors duration-150 flex items-center gap-3"
+                    className="w-full px-4 py-2 text-left text-sm text-[#b04f2f] hover:bg-[#efe2d5]/60 dark:hover:bg-red-900/20 transition-colors flex items-center gap-3"
                   >
                     <LogOut className="w-4 h-4" />
                     Logout
