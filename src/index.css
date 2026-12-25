@@ -103,3 +103,26 @@ body {
 .animate-scaleIn {
   animation: scaleIn 0.3s ease-out;
 }
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.animate-floatSlow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-floatSlow,
+  .animate-fadeIn,
+  .animate-slideUp,
+  .animate-slideInRight,
+  .animate-scaleIn {
+    animation: none;
+  }
+}
