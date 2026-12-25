@@ -3,6 +3,64 @@ import crypto from 'node:crypto';
 import { pool } from './db';
 
 const PORT = Number(process.env.API_PORT || 3001);
+const JWT_SECRET = process.env.JWT_SECRET || 'krato-neon-jwt-secret-key';
+const JWT_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+interface JwtPayload {
+  sub: string;
+  email: string;
+  role: 'builder' | 'broker' | 'investor';
+  exp: number;
+}
+
+const base64UrlEncode = (input: Buffer | string): string =>
+  Buffer.from(input)
+    .toString('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+
+const base64UrlDecode = (input: string): string => {
+  const padded = input.replace(/-/g, '+').replace(/_/g, '/');
+  const padLen = (4 - (padded.length % 4)) % 4;
+  return Buffer.from(padded + '='.repeat(padLen), 'base64').toString('utf8');
+};
+
+const signJwt = (payload: Omit<JwtPayload, 'exp'>): string => {
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const fullPayload: JwtPayload = {
+    ...payload,
+    exp: Math.floor(Date.now() / 1000) + JWT_TTL_SECONDS,
+  };
+  const body = base64UrlEncode(JSON.stringify(fullPayload));
+  const signature = base64UrlEncode(
+    crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${body}`).digest()
+  );
+  return `${header}.${body}.${signature}`;
+};
+
+const verifyJwt = (token: string): JwtPayload | null => {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [header, body, sig] = parts;
+  const expectedSig = base64UrlEncode(
+    crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${body}`).digest()
+  );
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(base64UrlDecode(body)) as JwtPayload;
+    if (!parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+};
 
 const hashPassword = (password: string): string => {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -41,10 +99,25 @@ const sendJson = (res: ServerResponse, status: number, payload: unknown) => {
   res.writeHead(status, {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization',
   });
   res.end(JSON.stringify(payload));
+};
+
+const requireAuth = (req: IncomingMessage, res: ServerResponse): JwtPayload | null => {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    sendJson(res, 401, { error: 'Missing or invalid Authorization header.' });
+    return null;
+  }
+  const token = authHeader.slice(7).trim();
+  const payload = verifyJwt(token);
+  if (!payload) {
+    sendJson(res, 401, { error: 'Invalid or expired token.' });
+    return null;
+  }
+  return payload;
 };
 
 const mapPropertyRow = (row: Record<string, unknown>) => ({
@@ -111,14 +184,17 @@ const server = http.createServer(async (req, res) => {
       const id = crypto.randomUUID();
       const name = cleanEmail.split('@')[0];
       const passwordHash = hashPassword(password);
+      const validRole = role as 'builder' | 'broker' | 'investor';
 
       await pool.query(
         'INSERT INTO users (id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, $5)',
-        [id, name, cleanEmail, passwordHash, role]
+        [id, name, cleanEmail, passwordHash, validRole]
       );
 
+      const token = signJwt({ sub: id, email: cleanEmail, role: validRole });
       sendJson(res, 201, {
-        user: { id, name, email: cleanEmail, role },
+        user: { id, name, email: cleanEmail, role: validRole },
+        token,
       });
       return;
     }
@@ -152,16 +228,35 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const effectiveRole =
-        role && ['builder', 'broker', 'investor'].includes(role) ? role : row.role;
+      const effectiveRole = (
+        role && ['builder', 'broker', 'investor'].includes(role) ? role : row.role
+      ) as 'builder' | 'broker' | 'investor';
 
       if (effectiveRole !== row.role) {
         await pool.query('UPDATE users SET role = $1 WHERE id = $2', [effectiveRole, row.id]);
       }
 
+      const token = signJwt({ sub: row.id, email: row.email, role: effectiveRole });
       sendJson(res, 200, {
         user: { id: row.id, name: row.name, email: row.email, role: effectiveRole },
+        token,
       });
+      return;
+    }
+
+    if (method === 'GET' && url.pathname === '/api/auth/me') {
+      const auth = requireAuth(req, res);
+      if (!auth) return;
+
+      const result = await pool.query(
+        'SELECT id, name, email, role FROM users WHERE id = $1',
+        [auth.sub]
+      );
+      if (result.rows.length === 0) {
+        sendJson(res, 401, { error: 'User not found.' });
+        return;
+      }
+      sendJson(res, 200, { user: result.rows[0] });
       return;
     }
 
@@ -171,7 +266,69 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (method === 'POST' && url.pathname === '/api/properties') {
+      const auth = requireAuth(req, res);
+      if (!auth) return;
+
+      const body = await readJsonBody<{
+        title?: string;
+        description?: string;
+        type?: 'apartment' | 'villa' | 'commercial' | 'plot';
+        price?: number;
+        area?: number;
+        city?: string;
+        address?: string;
+      }>(req);
+
+      if (!body.title || !body.price || !body.area || !body.city) {
+        sendJson(res, 400, { error: 'title, price, area, and city are required.' });
+        return;
+      }
+
+      const id = crypto.randomUUID();
+      const type = body.type && ['apartment', 'villa', 'commercial', 'plot'].includes(body.type)
+        ? body.type
+        : 'apartment';
+      const defaultImage = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800';
+      const roi = 8.2;
+      const expectedReturns = Math.round(Number(body.price) * (roi / 100));
+
+      const inserted = await pool.query(
+        `
+        INSERT INTO properties (
+          id, title, description, type, status, price, area, city, address,
+          images, builder_id, builder_name, features, roi, expected_returns
+        ) VALUES (
+          $1, $2, $3, $4, 'available', $5, $6, $7, $8,
+          $9::jsonb, $10, $11, $12::jsonb, $13, $14
+        ) RETURNING *;
+        `,
+        [
+          id,
+          body.title,
+          body.description || 'Verified listing added via Krato Builder workspace.',
+          type,
+          Number(body.price),
+          Number(body.area),
+          body.city,
+          body.address || body.city,
+          JSON.stringify([defaultImage]),
+          auth.sub,
+          auth.email.split('@')[0],
+          JSON.stringify(['Verified Listing', 'Security', 'Parking']),
+          roi,
+          expectedReturns,
+        ]
+      );
+
+      sendJson(res, 201, { property: mapPropertyRow(inserted.rows[0]) });
+      return;
+    }
+
     if (method === 'GET' && url.pathname === '/api/leads') {
+      const auth = requireAuth(req, res);
+      if (!auth) return;
+
       const result = await pool.query('SELECT * FROM leads ORDER BY created_at DESC');
       const leads = result.rows.map((r) => ({
         id: r.id,
@@ -188,15 +345,49 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (method === 'GET' && url.pathname === '/api/saved-properties') {
-      const userId = url.searchParams.get('userId');
-      if (!userId) {
-        sendJson(res, 200, { savedProperties: [] });
+    if (method === 'PATCH' && url.pathname.startsWith('/api/leads/')) {
+      const auth = requireAuth(req, res);
+      if (!auth) return;
+
+      const leadId = url.pathname.replace('/api/leads/', '').trim();
+      const { status } = await readJsonBody<{ status?: string }>(req);
+      if (!leadId || !status || !['new', 'contacted', 'qualified', 'closed'].includes(status)) {
+        sendJson(res, 400, { error: 'Valid lead id and status are required.' });
         return;
       }
+
+      const updated = await pool.query(
+        'UPDATE leads SET status = $1 WHERE id = $2 RETURNING *',
+        [status, leadId]
+      );
+      if (updated.rows.length === 0) {
+        sendJson(res, 404, { error: 'Lead not found.' });
+        return;
+      }
+      const r = updated.rows[0];
+      sendJson(res, 200, {
+        lead: {
+          id: r.id,
+          name: r.name,
+          email: r.email,
+          phone: r.phone,
+          propertyId: r.property_id,
+          propertyTitle: r.property_title,
+          status: r.status,
+          source: r.source,
+          createdAt: r.created_at,
+        },
+      });
+      return;
+    }
+
+    if (method === 'GET' && url.pathname === '/api/saved-properties') {
+      const auth = requireAuth(req, res);
+      if (!auth) return;
+
       const result = await pool.query(
         'SELECT property_id, saved_at FROM saved_properties WHERE user_id = $1 ORDER BY saved_at DESC',
-        [userId]
+        [auth.sub]
       );
       sendJson(res, 200, {
         savedProperties: result.rows.map((r) => ({
@@ -208,31 +399,30 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === 'POST' && url.pathname === '/api/saved-properties/toggle') {
-      const { userId, propertyId } = await readJsonBody<{
-        userId?: string;
-        propertyId?: string;
-      }>(req);
+      const auth = requireAuth(req, res);
+      if (!auth) return;
 
-      if (!userId || !propertyId) {
-        sendJson(res, 400, { error: 'userId and propertyId are required.' });
+      const { propertyId } = await readJsonBody<{ propertyId?: string }>(req);
+      if (!propertyId) {
+        sendJson(res, 400, { error: 'propertyId is required.' });
         return;
       }
 
       const existing = await pool.query(
         'SELECT 1 FROM saved_properties WHERE user_id = $1 AND property_id = $2',
-        [userId, propertyId]
+        [auth.sub, propertyId]
       );
 
       if (existing.rows.length > 0) {
         await pool.query('DELETE FROM saved_properties WHERE user_id = $1 AND property_id = $2', [
-          userId,
+          auth.sub,
           propertyId,
         ]);
         sendJson(res, 200, { saved: false });
       } else {
         await pool.query(
           'INSERT INTO saved_properties (user_id, property_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-          [userId, propertyId]
+          [auth.sub, propertyId]
         );
         sendJson(res, 200, { saved: true });
       }

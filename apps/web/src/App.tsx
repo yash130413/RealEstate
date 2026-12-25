@@ -9,10 +9,15 @@ import { ProtectedRoute } from './app/ProtectedRoute';
 import { BuilderDashboard } from './features/builder/BuilderDashboard';
 import { BrokerDashboard } from './features/broker/BrokerDashboard';
 import { InvestorDashboard } from './features/investor/InvestorDashboard';
-import { useAppStore } from './store';
+import { useAppStore, useAuthStore } from './store';
 
 function App() {
   const { theme } = useAppStore();
+  const { hydrateSession } = useAuthStore();
+
+  useEffect(() => {
+    hydrateSession();
+  }, [hydrateSession]);
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -28,7 +33,7 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
-        
+
         <Route
           path="/dashboard"
           element={
@@ -38,16 +43,19 @@ function App() {
           }
         >
           <Route index element={<Navigate to="/dashboard/broker" replace />} />
-          <Route path="builder" element={<BuilderDashboard />} />
-          <Route path="builder/properties" element={<BuilderDashboard />} />
-          <Route path="builder/leads" element={<BuilderDashboard />} />
-          <Route path="builder/analytics" element={<BuilderDashboard />} />
-          <Route path="broker" element={<BrokerDashboard />} />
-          <Route path="broker/saved" element={<BrokerDashboard />} />
-          <Route path="broker/messages" element={<BrokerDashboard />} />
-          <Route path="investor" element={<InvestorDashboard />} />
-          <Route path="investor/properties" element={<InvestorDashboard />} />
-          <Route path="investor/reports" element={<InvestorDashboard />} />
+          <Route path="builder" element={<BuilderDashboard view="overview" />} />
+          <Route path="builder/properties" element={<BuilderDashboard view="properties" />} />
+          <Route path="builder/leads" element={<BuilderDashboard view="leads" />} />
+          <Route path="builder/analytics" element={<BuilderDashboard view="analytics" />} />
+
+          <Route path="broker" element={<BrokerDashboard view="discover" />} />
+          <Route path="broker/saved" element={<BrokerDashboard view="saved" />} />
+          <Route path="broker/messages" element={<BrokerDashboard view="messages" />} />
+
+          <Route path="investor" element={<InvestorDashboard view="analytics" />} />
+          <Route path="investor/properties" element={<InvestorDashboard view="properties" />} />
+          <Route path="investor/reports" element={<InvestorDashboard view="reports" />} />
+
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
