@@ -1,243 +1,375 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  Bell,
   Check,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  Info,
-  Plus,
-  Trash2,
+  LogOut,
+  Moon,
+  Shield,
+  Sun,
+  User,
 } from 'lucide-react';
-import { useAuthStore } from '../store';
+import { useAppStore, useAuthStore } from '../store';
 import { getRoleTheme } from '../utils/roleTheme';
 
-interface EnvironmentVariable {
-  id: number;
-  key: string;
-  value: string;
-}
-
-interface SettingFieldProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  copied: boolean;
-  onCopy: () => void;
-}
-
-const SettingField = ({
-  label,
-  value,
-  onChange,
-  copied,
-  onCopy,
-}: SettingFieldProps) => (
-  <div>
-    <div className="mb-2 flex items-center gap-2">
-      <label className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
-        {label}
-      </label>
-      <Info
-        aria-label={`${label} information`}
-        className="h-3.5 w-3.5 text-gray-400"
-      />
-    </div>
-    <div className="flex items-center gap-3 rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3.5 py-2.5 dark:border-gray-700 dark:bg-gray-800">
-      <input
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 flex-1 bg-transparent text-sm text-gray-950 outline-none placeholder:text-gray-400 dark:text-gray-100"
-        aria-label={label}
-      />
-      <button
-        type="button"
-        onClick={onCopy}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-950 text-white transition-colors hover:bg-[#b04f2f] dark:bg-white dark:text-gray-950"
-        aria-label={`Copy ${label}`}
-      >
-        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-      </button>
-    </div>
-  </div>
-);
-
 export const SettingsPage = () => {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
+  const { theme, toggleTheme } = useAppStore();
+  const navigate = useNavigate();
   const roleTheme = getRoleTheme(user?.role);
 
-  const [buildCommand, setBuildCommand] = useState('npm run build');
-  const [outputDirectory, setOutputDirectory] = useState('dist');
-  const [installCommand, setInstallCommand] = useState('npm install');
-  const [environmentOpen, setEnvironmentOpen] = useState(false);
-  const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [copyError, setCopyError] = useState('');
-  const [environmentVariables, setEnvironmentVariables] = useState<
-    EnvironmentVariable[]
-  >([{ id: 1, key: '', value: '' }]);
+  const [displayName, setDisplayName] = useState(user?.name || '');
+  const [company, setCompany] = useState(
+    user?.role === 'builder'
+      ? 'Prestige Group'
+      : user?.role === 'broker'
+      ? 'Krato Partner Network'
+      : 'Private Capital'
+  );
+  const [phone, setPhone] = useState('+91 98765 43210');
+  const [city, setCity] = useState('Mumbai');
+  const [areaUnit, setAreaUnit] = useState<'sqft' | 'sqm'>('sqft');
+  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
 
-  const copyValue = async (field: string, value: string) => {
-    setCopyError('');
+  const [notifications, setNotifications] = useState({
+    propertyMatches: true,
+    leadAlerts: true,
+    weeklyDigest: false,
+  });
 
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-    } catch {
-      setCopyError(`Could not copy ${field.toLowerCase()}.`);
-    }
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 2500);
   };
 
-  const updateEnvironmentVariable = (
-    id: number,
-    property: 'key' | 'value',
-    nextValue: string
-  ) => {
-    setEnvironmentVariables((variables) =>
-      variables.map((variable) =>
-        variable.id === id ? { ...variable, [property]: nextValue } : variable
-      )
-    );
-  };
-
-  const addEnvironmentVariable = () => {
-    setEnvironmentVariables((variables) => [
-      ...variables,
-      { id: Date.now(), key: '', value: '' },
-    ]);
-  };
-
-  const removeEnvironmentVariable = (id: number) => {
-    setEnvironmentVariables((variables) =>
-      variables.filter((variable) => variable.id !== id)
-    );
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
   };
 
   return (
     <div className="min-h-full space-y-6 animate-fadeIn">
-      {/* Editorial Settings Header */}
-      <div className={`rounded-2xl border border-[#d8cfbf] ${roleTheme.surfaceBg} p-6 md:p-8 text-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100`}>
-        <span className={`inline-flex items-center gap-2 rounded-full ${roleTheme.accentBg} px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-950`}>
+      {/* Editorial Header */}
+      <div
+        className={`rounded-2xl border border-[#d8cfbf] ${roleTheme.surfaceBg} p-6 md:p-8 text-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100`}
+      >
+        <span
+          className={`inline-flex items-center gap-2 rounded-full ${roleTheme.accentBg} px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-950`}
+        >
           {roleTheme.eyebrow}
         </span>
-        <h1 className="mt-3 text-3xl font-medium tracking-[-0.04em]">
-          Workspace{' '}
-          <span className="italic font-normal" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+        <h1 className="mt-3 text-3xl md:text-4xl font-medium tracking-[-0.04em]">
+          Account{' '}
+          <span
+            className="italic font-normal"
+            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+          >
             settings.
           </span>
         </h1>
         <p className="mt-2 text-sm text-gray-700 dark:text-gray-400">
-          Manage your build configuration, environment variables, and account preferences.
+          Manage your profile details, workspace preferences, and notification alerts.
         </p>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] shadow-[0_18px_40px_rgba(46,38,28,0.06)] dark:border-gray-800 dark:bg-gray-900">
-        <div className="px-7 py-7 sm:px-8">
-          <h2 className="mb-6 text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100">
-            Build and Output Settings
-          </h2>
+      <form onSubmit={handleSave} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Left 2/3: Profile & Preferences */}
+        <div className="space-y-6 lg:col-span-2">
+          {/* Profile Card */}
+          <section className="rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] p-6 md:p-8 dark:border-gray-800 dark:bg-gray-900">
+            <div className="mb-6 flex items-center gap-3">
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-xl ${roleTheme.iconBgClass}`}
+              >
+                <User className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100">
+                  Profile Information
+                </h2>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Your identity across listings, inquiries, and partner handoffs
+                </p>
+              </div>
+            </div>
 
-          <div className="space-y-6">
-            <SettingField
-              label="Build Command"
-              value={buildCommand}
-              onChange={setBuildCommand}
-              copied={copiedField === 'Build Command'}
-              onCopy={() => copyValue('Build Command', buildCommand)}
-            />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3.5 py-2.5 text-sm text-gray-950 outline-none transition-colors focus:border-gray-950 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+              </div>
 
-            <SettingField
-              label="Output Directory"
-              value={outputDirectory}
-              onChange={setOutputDirectory}
-              copied={copiedField === 'Output Directory'}
-              onCopy={() => copyValue('Output Directory', outputDirectory)}
-            />
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  value={user?.email || ''}
+                  disabled
+                  className="w-full cursor-not-allowed rounded-xl border border-[#d8cfbf]/70 bg-[#f3ede3]/40 px-3.5 py-2.5 text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400"
+                />
+              </div>
 
-            <SettingField
-              label="Install Command"
-              value={installCommand}
-              onChange={setInstallCommand}
-              copied={copiedField === 'Install Command'}
-              onCopy={() => copyValue('Install Command', installCommand)}
-            />
-          </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Organization / Firm
+                </label>
+                <input
+                  type="text"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  className="w-full rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3.5 py-2.5 text-sm text-gray-950 outline-none transition-colors focus:border-gray-950 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+              </div>
 
-          {copyError && (
-            <p role="alert" className="mt-4 text-sm text-[#b04f2f]">
-              {copyError}
-            </p>
-          )}
-        </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3.5 py-2.5 text-sm text-gray-950 outline-none transition-colors focus:border-gray-950 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+              </div>
 
-        <div className="border-t border-[#d8cfbf] dark:border-gray-800">
-          <button
-            type="button"
-            onClick={() => setEnvironmentOpen((open) => !open)}
-            className="flex w-full items-center gap-3 px-7 py-5 text-left text-base font-medium text-gray-950 transition-colors hover:bg-[#f3ede3]/60 dark:text-gray-100 dark:hover:bg-gray-800 sm:px-8"
-            aria-expanded={environmentOpen}
-          >
-            {environmentOpen ? (
-              <ChevronDown className="h-4 w-4 text-gray-500" />
-            ) : (
-              <ChevronRight className="h-4 w-4 text-gray-500" />
-            )}
-            Environment Variables
-          </button>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Primary Market City
+                </label>
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3.5 py-2.5 text-sm text-gray-950 outline-none transition-colors focus:border-gray-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                >
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Chennai">Chennai</option>
+                  <option value="Delhi">New Delhi</option>
+                </select>
+              </div>
 
-          {environmentOpen && (
-            <div className="border-t border-[#d8cfbf] px-7 py-6 dark:border-gray-800 sm:px-8">
-              <div className="space-y-3">
-                {environmentVariables.map((variable) => (
-                  <div key={variable.id} className="flex gap-3">
-                    <input
-                      value={variable.key}
-                      onChange={(event) =>
-                        updateEnvironmentVariable(
-                          variable.id,
-                          'key',
-                          event.target.value
-                        )
-                      }
-                      placeholder="KEY"
-                      aria-label="Environment variable key"
-                      className="w-1/3 rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3 py-2.5 text-sm text-gray-950 outline-none placeholder:text-gray-400 focus:border-gray-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                    />
-                    <input
-                      value={variable.value}
-                      onChange={(event) =>
-                        updateEnvironmentVariable(
-                          variable.id,
-                          'value',
-                          event.target.value
-                        )
-                      }
-                      placeholder="Value"
-                      aria-label="Environment variable value"
-                      className="min-w-0 flex-1 rounded-xl border border-[#d8cfbf] bg-[#f3ede3]/60 px-3 py-2.5 text-sm text-gray-950 outline-none placeholder:text-gray-400 focus:border-gray-950 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                    />
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Active Role
+                </label>
+                <div className="flex h-[42px] items-center">
+                  <span
+                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${roleTheme.pillClass}`}
+                  >
+                    <span className={`h-2 w-2 rounded-full ${roleTheme.accentBg}`} />
+                    {roleTheme.label}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Notifications Card */}
+          <section className="rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] p-6 md:p-8 dark:border-gray-800 dark:bg-gray-900">
+            <div className="mb-6 flex items-center gap-3">
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-xl ${roleTheme.iconBgClass}`}
+              >
+                <Bell className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-medium tracking-tight text-gray-950 dark:text-gray-100">
+                  Notifications & Alerts
+                </h2>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Choose which updates you receive from Krato
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#d8cfbf]/60 dark:divide-gray-800">
+              {[
+                {
+                  key: 'propertyMatches' as const,
+                  title: 'New property matches',
+                  description: 'Get notified when new verified listings match your city or ROI criteria.',
+                },
+                {
+                  key: 'leadAlerts' as const,
+                  title: 'Lead & inquiry activity',
+                  description: 'Instant alerts when a buyer, broker, or builder responds to an opportunity.',
+                },
+                {
+                  key: 'weeklyDigest' as const,
+                  title: 'Weekly market digest',
+                  description: 'A curated summary of pricing trends and inventory movement.',
+                },
+              ].map((item) => {
+                const enabled = notifications[item.key];
+                return (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-gray-950 dark:text-gray-100">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                        {item.description}
+                      </p>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => removeEnvironmentVariable(variable.id)}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-[#efe2d5] hover:text-[#b04f2f] dark:hover:bg-gray-800"
-                      aria-label="Remove environment variable"
+                      role="switch"
+                      aria-checked={enabled}
+                      onClick={() =>
+                        setNotifications((prev) => ({
+                          ...prev,
+                          [item.key]: !prev[item.key],
+                        }))
+                      }
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                        enabled ? 'bg-gray-950 dark:bg-white' : 'bg-[#d8cfbf] dark:bg-gray-700'
+                      }`}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 dark:bg-gray-950 ${
+                          enabled ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
                     </button>
                   </div>
-                ))}
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        {/* Right 1/3: Appearance, Units & Session */}
+        <div className="space-y-6">
+          <section className="rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] p-6 dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">
+              Display & Units
+            </h2>
+
+            <div className="space-y-5">
+              <div className="flex items-center justify-between rounded-xl border border-[#d8cfbf]/80 bg-[#f3ede3]/50 p-3.5 dark:border-gray-800 dark:bg-gray-800/60">
+                <div className="flex items-center gap-3">
+                  {theme === 'light' ? (
+                    <Sun className="h-4 w-4 text-[#b04f2f]" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-[#9aaedc]" />
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-gray-950 dark:text-gray-100">
+                      Appearance
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                      {theme} mode
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="rounded-full border border-[#d8cfbf] bg-[#fffdfa] px-3.5 py-1.5 text-xs font-semibold text-gray-950 transition-colors hover:bg-[#f3ede3] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                >
+                  Switch
+                </button>
               </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Currency
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['INR', 'USD'] as const).map((curr) => (
+                    <button
+                      key={curr}
+                      type="button"
+                      onClick={() => setCurrency(curr)}
+                      className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
+                        currency === curr
+                          ? 'border-gray-950 bg-gray-950 text-white dark:border-white dark:bg-white dark:text-gray-950'
+                          : 'border-[#d8cfbf] bg-[#f3ede3]/50 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                      }`}
+                    >
+                      {curr === 'INR' ? 'INR (₹)' : 'USD ($)'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                  Area Unit
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['sqft', 'sqm'] as const).map((unit) => (
+                    <button
+                      key={unit}
+                      type="button"
+                      onClick={() => setAreaUnit(unit)}
+                      className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
+                        areaUnit === unit
+                          ? 'border-gray-950 bg-gray-950 text-white dark:border-white dark:bg-white dark:text-gray-950'
+                          : 'border-[#d8cfbf] bg-[#f3ede3]/50 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                      }`}
+                    >
+                      {unit === 'sqft' ? 'sq.ft' : 'sq.m'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-[#d8cfbf] bg-[#fffdfa] p-6 dark:border-gray-800 dark:bg-gray-900">
+            <div className="mb-4 flex items-center gap-2.5">
+              <Shield className="h-4 w-4 text-gray-500" />
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">
+                Session & Save
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                type="submit"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-gray-950 px-5 py-3 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b04f2f] dark:bg-white dark:text-gray-950"
+              >
+                {saved ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    Preferences saved
+                  </>
+                ) : (
+                  'Save preferences'
+                )}
+              </button>
 
               <button
                 type="button"
-                onClick={addEnvironmentVariable}
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#d8cfbf] bg-[#fffdfa] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-gray-950 transition-colors hover:bg-[#f3ede3] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                onClick={handleLogout}
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#d8cfbf] bg-transparent px-5 py-2.5 text-sm font-medium text-[#b04f2f] transition-colors hover:bg-[#efe2d5]/60 dark:border-gray-700 dark:hover:bg-red-900/20"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Add variable
+                <LogOut className="h-4 w-4" />
+                Sign out
               </button>
             </div>
-          )}
+          </section>
         </div>
-      </section>
+      </form>
     </div>
   );
 };
